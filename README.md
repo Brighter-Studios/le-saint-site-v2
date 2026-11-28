@@ -34,7 +34,8 @@ Le contrat se trouve dans `src/kit/api.d.ts`. Si tu le modifies, garde la liste 
 ## Mise en ligne
 
 ```bash
-docker compose up -d --build   # sert le site sur 192.168.1.200:8091
+docker network create brighter-web   # une seule fois, partagé avec l'API
+docker compose up -d --build         # sert le site sur 192.168.1.200:8091
 ```
 
-Nginx Proxy Manager envoie `brighter-builds.com` vers ce conteneur, et `/api/advent/` vers l'API.
+Le nginx du conteneur route lui-même `/api/advent/` vers le conteneur `brighter-advent-api` par le réseau `brighter-web`, avec le SSE non bufferisé. Si l'API est arrêtée, le site reste en ligne avec tous les cadeaux fermés. Nginx Proxy Manager n'a besoin que d'un hôte `brighter-builds.com` vers `192.168.1.200:8091`.

@@ -1,5 +1,7 @@
-# Build and run: docker compose up -d --build
-# Nginx Proxy Manager forwards brighter-builds.com here, and /api/advent/ to the advent API.
+# One-time: docker network create brighter-web
+# Then: docker compose up -d --build
+# Nginx Proxy Manager forwards brighter-builds.com (and www) to 192.168.1.200:8091.
+# This container routes /api/advent/ to the advent API over the brighter-web network.
 services:
   site:
     build: .
@@ -7,7 +9,12 @@ services:
     container_name: brighter-site
     restart: unless-stopped
     ports: ["${BIND_HOST:-192.168.1.200}:8091:8080"]
+    networks: [brighter-web]
     read_only: true
     tmpfs: ["/tmp"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+
+networks:
+  brighter-web:
+    external: true
