@@ -1,0 +1,13 @@
+# Build and run: docker compose up -d --build
+# Nginx Proxy Manager forwards brighter-builds.com here, and /api/advent/ to the advent API.
+services:
+  site:
+    build: .
+    image: brighter-site:latest
+    container_name: brighter-site
+    restart: unless-stopped
+    ports: ["${BIND_HOST:-192.168.1.200}:8091:8080"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
