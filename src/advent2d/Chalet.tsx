@@ -159,7 +159,7 @@ export const Chalet = forwardRef<HTMLElement, Props>(function Chalet({ active, s
 
       <div className="bv-chalet__aside">
         <h2 id="bv-chalet-title" className="bv-chalet__title">
-          The Chalet
+          The Cabin
         </h2>
         <p className="bv-chalet__lede">
           We're still stacking the wood and lighting the fire. The door opens on Saturday, December&nbsp;5, at midnight Paris time.

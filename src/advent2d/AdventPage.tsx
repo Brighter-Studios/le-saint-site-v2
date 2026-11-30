@@ -9,6 +9,7 @@ import { type CalendarDay, DAY_COUNT, dayDate, splitDuration } from '../advent/c
 import { useCalendar, useOpened } from '../advent/useCalendar';
 import ClickSpark, { type ClickSparkHandle } from '../components/bits/ClickSpark';
 import Counter from '../components/bits/Counter';
+import { AdventMenu } from './AdventMenu';
 import { Chalet } from './Chalet';
 import { ChaletSign } from './ChaletSign';
 import { Frame, Frost, Hills, Sky, SkySparkles } from './Decor';
@@ -19,7 +20,7 @@ import { StarGift } from './StarGift';
 import { Tile, type TileState } from './Tile';
 import { Title } from './Title';
 
-const BASE = '';
+const BASE = '/advent';
 const OPEN_MS = 720;
 const COLS = 6;
 
@@ -91,7 +92,6 @@ const CHALET_VARIANTS = (reduce: boolean) => slideVariants(reduce, '100%', '0%')
 
 /**
  * The document never scrolls: wheel, swipe and keys move between the calendar and the chalet instead.
- * Touch and keyboard can scroll the calendar on small screens; wheel gestures navigate sections.
  */
 function useSectionNav(opts: {
   onChalet: boolean;
@@ -110,12 +110,6 @@ function useSectionNav(opts: {
     let lastWheel = 0;
     let acc = 0;
     let spent = false;
-
-    const canScroll = (dir: 1 | -1, target: EventTarget | null) => {
-      const el = state.current.scroller.current;
-      if (state.current.onChalet || !el || !(target instanceof Node) || !el.contains(target)) return false;
-      return dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 2 : el.scrollTop > 2;
-    };
 
     const tryGo = (dir: 1 | -1) => {
       const { onChalet, disabled, go } = state.current;
@@ -141,21 +135,20 @@ function useSectionNav(opts: {
       if (Math.abs(acc) > 40 && tryGo(acc > 0 ? 1 : -1)) spent = true;
     };
 
-    let touch: { y: number; x: number; target: EventTarget | null } | null = null;
+    let touch: { y: number; x: number } | null = null;
     const onTouchStart = (e: TouchEvent) => {
       const t = e.touches[0];
-      touch = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, target: e.target } : null;
+      touch = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
     };
     const onTouchEnd = (e: TouchEvent) => {
       if (!touch) return;
       const t = e.changedTouches[0];
       const dy = touch.y - t.clientY;
       const dx = touch.x - t.clientX;
-      const start = touch;
       touch = null;
       if (Math.abs(dy) < 60 || Math.abs(dy) < Math.abs(dx) * 1.4) return;
       const dir = dy > 0 ? 1 : -1;
-      if (!canScroll(dir, start.target)) tryGo(dir);
+      tryGo(dir);
     };
 
     const onKey = (e: KeyboardEvent) => {
@@ -165,7 +158,6 @@ function useSectionNav(opts: {
       const down = e.key === 'PageDown' || e.key === 'ArrowDown' || (e.key === ' ' && !e.shiftKey && !(el instanceof HTMLButtonElement));
       const up = e.key === 'PageUp' || e.key === 'ArrowUp';
       if (!down && !up) return;
-      if (canScroll(down ? 1 : -1, state.current.scroller.current)) return;
       if (tryGo(down ? 1 : -1)) e.preventDefault();
     };
 
@@ -195,6 +187,7 @@ export default function AdventPage() {
   const spark = useRef<ClickSparkHandle>(null);
   const [opening, setOpening] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -222,7 +215,7 @@ export default function AdventPage() {
     const valid = Number.isInteger(routeN) && routeN >= 1 && routeN <= DAY_COUNT;
     if (!valid || !days[routeN - 1]?.unlocked) {
       setNotice(valid ? `Gift ${routeN} is not available yet.` : "This gift doesn't exist.");
-      navigate('/', { replace: true });
+      navigate(`${BASE}/`, { replace: true });
     } else {
       markOpened(routeN);
     }
@@ -261,7 +254,7 @@ export default function AdventPage() {
     [opening, opened, motionOn, markOpened, navigate],
   );
 
-  const close = useCallback(() => navigate('/'), [navigate]);
+  const close = useCallback(() => navigate(`${BASE}/`), [navigate]);
 
   const scroller = useRef<HTMLDivElement>(null);
   const chalet = useRef<HTMLElement>(null);
@@ -272,7 +265,7 @@ export default function AdventPage() {
     },
     [navigate],
   );
-  useSectionNav({ onChalet, disabled: !!panelDay || opening !== null, scroller, go: goSection });
+  useSectionNav({ onChalet, disabled: !!panelDay || opening !== null || menuOpen, scroller, go: goSection });
 
   // Focus follows the section, so keyboard users land in the part they now see.
   // Compared with the last section rather than a first-run flag, so StrictMode's double effects do not steal focus.
@@ -310,7 +303,7 @@ export default function AdventPage() {
           <Frame />
           <MotionToggle on={motionOn} onToggle={toggleMotion} />
 
-          <motion.div ref={scroller} className="bv-scroll" layoutScroll>
+          <motion.div ref={scroller} className="bv-scroll">
             <main className="bv-main" id="contenu">
               <Title />
               <ol className="bv-grid" aria-label="Les 24 portes de l'avent">
@@ -330,11 +323,6 @@ export default function AdventPage() {
                 ))}
               </ol>
               <Status next={nextLocked} now={now} open={unlocked.length} online={online} />
-              <p className="bv-tagline">
-                <span className="bv-rule" />
-                <span>24 days of Brighter</span>
-                <span className="bv-rule bv-rule--r" />
-              </p>
               {star && (
                 <StarGift
                   day={star}
@@ -360,6 +348,8 @@ export default function AdventPage() {
           onBack={() => goSection('calendar')}
           onEnter={() => setNotice('The chalet is almost ready. Come back in a little while.')}
         />
+
+        {!panelDay && <AdventMenu section={section} reduce={reduce && !motionOn} onOpenChange={setMenuOpen} />}
 
         <div className="bv-toasts" aria-live="polite">
           {notice && <p className="bv-toast">{notice}</p>}

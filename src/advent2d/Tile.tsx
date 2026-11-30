@@ -52,7 +52,7 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
         ? `${dayDate(day)}, ready to open`
         : `${dayDate(day)}, already opened${day.title ? ` : ${day.title}` : ''}`;
   const hint =
-    state === 'locked' ? `${dayDate(day)} · ${humanWait(wait)}` : state === 'ready' ? 'Open gift' : (day.title ?? dayDate(day));
+    state === 'locked' ? humanWait(wait) : state === 'ready' ? 'Open gift' : (day.title ?? dayDate(day));
 
   const onClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (state === 'locked') {

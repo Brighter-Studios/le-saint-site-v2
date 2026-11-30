@@ -23,7 +23,7 @@ Le contrat se trouve dans `src/kit/api.d.ts`. Si tu le modifies, garde la liste 
 
 ## Arborescence
 
-- `src/advent2d/` : la page du calendrier 2D (ciel, portes, panneau du jour, étoile du 25), seule page du site
+- `src/advent2d/` : la section Advent à `/advent/` (calendrier, chalet et cadeaux)
 - `src/advent/` : données du calendrier, API, SSE et chargement des jours
 - `src/scene/` : utilitaires partagés (étoile, aléatoire déterministe)
 - `src/kit/` : les blocs utilisés par les jours

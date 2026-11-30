@@ -37,7 +37,7 @@ export const Title = memo(function Title() {
       <p className="bv-brand">
         <span className="bv-rule" />
         <span className="bv-brand__name">
-          Brighter<sup>®</sup>
+          Brighter Builds<sup>®</sup>
         </span>
         <span className="bv-rule bv-rule--r" />
       </p>

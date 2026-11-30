@@ -207,7 +207,7 @@ export const Frame = memo(function Frame() {
 /** A few large sparkles scattered over the sky, like in the key visuals. */
 export const SkySparkles = memo(function SkySparkles() {
   const spots = [
-    { x: '4%', y: '6%', s: 22, d: 0 },
+    { x: '4%', y: '15%', s: 22, d: 0 },
     { x: '27%', y: '27%', s: 18, d: 1.4 },
     { x: '75.5%', y: '22%', s: 12, d: 2.2 },
     { x: '89%', y: '34%', s: 10, d: 0.7 },
