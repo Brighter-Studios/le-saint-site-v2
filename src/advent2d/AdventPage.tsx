@@ -4,11 +4,11 @@ import '@fontsource-variable/montserrat/wght.css';
 import './advent2d.css';
 import './buttons.css';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion, type Variants } from 'motion/react';
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMatch, useNavigate } from 'react-router';
 import { type CalendarDay, DAY_COUNT, dayDate, splitDuration } from '../advent/calendar';
+import { loadDay } from '../advent/loadDay';
 import { useCalendar, useOpened } from '../advent/useCalendar';
-import ClickSpark, { type ClickSparkHandle } from '../components/bits/ClickSpark';
 import Counter from '../components/bits/Counter';
 import { About, AboutButton, useAbout } from './About';
 import { AdventMenu } from './AdventMenu';
@@ -16,6 +16,7 @@ import { Chalet } from './Chalet';
 import { ChaletSign } from './ChaletSign';
 import { Frame, Frost, Hills, Sky } from './Decor';
 import { MotionToggle, useMotionSetting, useSkipReplay, Weather } from './Motion';
+import { Opening } from './Opening';
 import { Panel } from './Panel';
 import { SectionArrow } from './SectionArrow';
 import { SparkleDefs } from './Sparkle';
@@ -24,7 +25,6 @@ import { Tile, type TileState } from './Tile';
 import { Title } from './Title';
 
 const BASE = '/advent';
-const OPEN_MS = 720;
 const COLS = 6;
 
 const pad2 = { minDigits: 2, fontSize: '1em', fade: 0.25, intro: false } as const;
@@ -187,13 +187,10 @@ export default function AdventPage() {
   const { motionOn, toggle: toggleMotion } = useMotionSetting(reduce);
   const slide = useRef<HTMLDivElement>(null);
   useSkipReplay(slide, motionOn);
-  const spark = useRef<ClickSparkHandle>(null);
-  const [opening, setOpening] = useState<number | null>(null);
+  const [opening, setOpening] = useState<{ n: number; origin: DOMRect; burst: boolean } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const about = useAbout(!!match);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const days = calendar.days;
   const routeN = match?.params.n ? Number(match.params.n) : null;
@@ -231,6 +228,11 @@ export default function AdventPage() {
     return () => clearTimeout(t);
   }, [notice]);
 
+  // Leaving the day, even while the dust is still settling, ends its opening.
+  useEffect(() => {
+    if (routeN === null) setOpening(null);
+  }, [routeN]);
+
   const stateOf = useCallback(
     (d: CalendarDay): TileState => (!d.unlocked ? 'locked' : opened.includes(d.n) ? 'opened' : 'ready'),
     [opened],
@@ -244,19 +246,20 @@ export default function AdventPage() {
         navigate(`${BASE}/jour/${d.n}`);
         return;
       }
-      setOpening(d.n);
-      const star = d.n === 25;
-      timers.current = [
-        setTimeout(() => spark.current?.spark(rect.left + rect.width / 2, star ? rect.top + rect.height / 2 : rect.top), 180),
-        setTimeout(() => {
-          markOpened(d.n);
-          setOpening(null);
-          navigate(`${BASE}/jour/${d.n}`);
-        }, OPEN_MS),
-      ];
+      // Fetched while the door charges, so the gift is there when it bursts. The panel reports failures.
+      if (d.ready) loadDay(d).catch(() => {});
+      setOpening({ n: d.n, origin: rect, burst: false });
     },
     [opening, opened, motionOn, markOpened, navigate],
   );
+
+  const burst = useCallback(() => {
+    if (!opening) return;
+    markOpened(opening.n);
+    setOpening({ ...opening, burst: true });
+    navigate(`${BASE}/jour/${opening.n}`);
+  }, [opening, markOpened, navigate]);
+  const endOpening = useCallback(() => setOpening(null), []);
 
   const close = useCallback(() => navigate(`${BASE}/`), [navigate]);
 
@@ -293,7 +296,7 @@ export default function AdventPage() {
 
   return (
     <LayoutGroup>
-      <motion.div className={`bv-page${reduce && !motionOn ? ' is-still' : ''}`} initial={false} animate={section}>
+      <motion.div className={`bv-page${reduce && !motionOn ? ' is-still' : ''}${opening && !opening.burst ? ' is-charging' : ''}`} initial={false} animate={section}>
         <SparkleDefs />
         <motion.div
           ref={slide}
@@ -323,7 +326,7 @@ export default function AdventPage() {
                     now={minute}
                     order={(i % COLS) + Math.floor(i / COLS)}
                     isNext={nextLocked?.n === d.n}
-                    opening={opening === d.n}
+                    opening={opening?.n === d.n}
                     panelOpen={panelDay?.n === d.n}
                     arrived={arrivals.includes(d.n)}
                     onActivate={activate}
@@ -356,25 +359,12 @@ export default function AdventPage() {
           {notice && <p className="bv-toast">{notice}</p>}
         </div>
 
-        <ClickSpark
-          ref={spark}
-          style={{ position: 'fixed', inset: 0, width: '100vw', height: '100dvh', pointerEvents: 'none', zIndex: 60 } as CSSProperties}
-          sparkColor={['#ffffff', '#f6d2ff', '#c9a6ff', '#ff9fd8', '#a9c2ff']}
-          sparkCount={16}
-          sparkRadius={90}
-          sparkSize={18}
-          shape="star"
-          gravity={0.25}
-          duration={900}
-          glow={1}
-          ring
-        />
-
         <AnimatePresence>
           {panelDay && (
             <Panel
               key="panel"
               day={panelDay}
+              burst={opening?.n === panelDay.n}
               prev={idx > 0 ? unlocked[idx - 1] : undefined}
               next={idx >= 0 && idx < unlocked.length - 1 ? unlocked[idx + 1] : undefined}
               onClose={close}
@@ -385,6 +375,8 @@ export default function AdventPage() {
             />
           )}
         </AnimatePresence>
+
+        {opening && <Opening key={opening.n} n={opening.n} origin={opening.origin} onBoom={burst} onDone={endOpening} />}
 
         <AnimatePresence onExitComplete={about.exited}>{about.open && !panelDay && <About key="about" onClose={about.hide} />}</AnimatePresence>
       </motion.div>

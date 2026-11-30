@@ -27,7 +27,7 @@ Le contrat se trouve dans `src/kit/api.d.ts`. Si tu le modifies, garde la liste 
 - `src/advent/` : données du calendrier, API, SSE et chargement des jours
 - `src/scene/` : utilitaires partagés (étoile, aléatoire déterministe)
 - `src/kit/` : les blocs utilisés par les jours
-- `src/components/bits/` : composants [React Bits](https://reactbits.dev) (Counter, ClickSpark)
+- `src/components/bits/` : composants [React Bits](https://reactbits.dev) (Counter)
 
 ## Mise en ligne
 

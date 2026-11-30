@@ -642,7 +642,7 @@
     0 0 30px -4px rgb(214 170 255 / 0.8);
 }
 
-/* Christmas Eve and every door that is ready: the brightest glass, a star behind the number, an orbit. */
+/* Christmas Eve and every door that is ready: the brightest glass. */
 .bv-tile--special .bv-tile__glass {
   border-color: rgb(255 238 250 / 0.82);
   background: linear-gradient(166deg, rgb(255 255 255 / 0.24) 0%, rgb(240 196 255 / 0.12) 48%, rgb(255 176 206 / 0.16) 100%);
@@ -683,38 +683,6 @@
   text-shadow:
     0 0 18px rgb(255 200 160 / 0.7),
     0 1px 2px rgb(40 15 50 / 0.4);
-}
-.bv-tile__heart {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: 50%;
-  width: calc(var(--tw) * 0.62);
-  height: calc(var(--tw) * 0.62);
-  translate: -50% -50%;
-  scale: 1.5 1;
-  opacity: 0.5;
-  filter: blur(0.6px) drop-shadow(0 0 12px rgb(255 206 244 / 0.9));
-  pointer-events: none;
-}
-.bv-tile__orbit {
-  position: absolute;
-  z-index: 3;
-  left: -13%;
-  top: 2%;
-  width: 126%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.bv-tile__orbit ellipse {
-  fill: none;
-  stroke: rgb(255 222 246 / 0.9);
-  stroke-width: 1.3;
-  stroke-linecap: round;
-  stroke-dasharray: 0.62 0.38;
-  stroke-dashoffset: 0.2;
-  filter: drop-shadow(0 0 3px rgb(255 190 240 / 0.9));
 }
 .bv-tile--ready .bv-tile__glass {
   box-shadow:
@@ -790,28 +758,10 @@
   }
 }
 
-/* Opening: press, bloom, shockwave, then the panel takes over the glass. */
+/* Opening: the tile leaves its place, its copy in Opening.tsx carries on. Opacity, so it keeps the focus. */
 .bv-tile.is-opening {
-  animation: bv-open 0.72s var(--ease-out) both;
-}
-.bv-tile.is-opening .bv-tile__heart {
-  animation: bv-heart-burst 0.72s var(--ease-out) forwards;
-}
-.bv-tile.is-opening .bv-tile__flash {
-  animation: bv-flash 0.72s ease-out;
-}
-.bv-tile.is-opening::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: 15px;
-  border: 1.5px solid rgb(255 230 250 / 0.95);
-  box-shadow: 0 0 20px rgb(255 190 240 / 0.8);
-  pointer-events: none;
-  animation: bv-wave 0.85s var(--ease-out) 0.12s both;
-}
-.bv-grid:has(.is-opening) .bv-tile:not(.is-opening) {
-  opacity: 0.5;
+  opacity: 0;
+  transition: none;
 }
 
 /* Locked door clicked: it shakes its head, turns see-through, and its own background and lights go red. */
@@ -2207,43 +2157,6 @@
     transform: rotate(-7deg) scale(0.9);
   }
 }
-@keyframes bv-heart {
-  0%,
-  100% {
-    opacity: 0.42;
-    scale: 1.45 0.95;
-  }
-  50% {
-    opacity: 0.7;
-    scale: 1.6 1.06;
-  }
-}
-@keyframes bv-open {
-  0% {
-    transform: none;
-  }
-  20% {
-    transform: scale(0.93);
-  }
-  60% {
-    transform: translateY(-8px) scale(1.09);
-  }
-  100% {
-    transform: translateY(-6px) scale(1.05);
-  }
-}
-@keyframes bv-heart-burst {
-  0% {
-    opacity: 0.9;
-    scale: 1.5 1;
-    rotate: 0deg;
-  }
-  100% {
-    opacity: 0;
-    scale: 4.5 3.4;
-    rotate: 45deg;
-  }
-}
 @keyframes bv-flash {
   0% {
     opacity: 0;
@@ -2253,16 +2166,6 @@
   }
   100% {
     opacity: 0;
-  }
-}
-@keyframes bv-wave {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.45, 1.75);
   }
 }
 @keyframes bv-comet {

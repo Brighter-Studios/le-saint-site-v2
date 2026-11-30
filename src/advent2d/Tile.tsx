@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { type CSSProperties, type PointerEvent, memo, useState } from 'react';
 import { type CalendarDay, dayDate, humanWait } from '../advent/calendar';
 import { rng } from '../scene/rand';
+import { GiftWrap } from './GiftWrap';
 import { Sparkle } from './Sparkle';
 
 export type TileState = 'locked' | 'ready' | 'opened';
@@ -88,14 +89,7 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
         <span className="bv-tile__glass" aria-hidden="true" />
         <span className="bv-tile__aurora" aria-hidden="true" />
         <span className="bv-tile__sheen" aria-hidden="true" />
-        {special && !eve && (
-          <>
-            <svg className="bv-tile__orbit" viewBox="0 0 200 100" aria-hidden="true">
-              <ellipse cx="100" cy="52" rx="92" ry="22" transform="rotate(-12 100 52)" pathLength={1} />
-            </svg>
-            <Sparkle size={92} pinch={0.07} halo={false} className="bv-tile__heart" />
-          </>
-        )}
+        {state === 'ready' && <GiftWrap />}
         <span className="bv-tile__num" aria-hidden="true">
           {String(day.n).padStart(2, '0')}
         </span>
@@ -106,7 +100,7 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
         )}
         {state === 'ready' && (
           <span className="bv-tile__cue" aria-hidden="true">
-            to open
+            Open
           </span>
         )}
         {isNext && state === 'locked' && (
@@ -114,11 +108,11 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
             {humanWait(wait)}
           </span>
         )}
-        <Sparkle size={30} className="bv-tile__spark" />
+        {state !== 'ready' && <Sparkle size={30} className="bv-tile__spark" />}
         {arrived && <span className="bv-tile__comet" aria-hidden="true" />}
         <span className="bv-tile__flash" aria-hidden="true" />
         {refused && <span className="bv-tile__refuse" aria-hidden="true" onAnimationEnd={() => setRefused(false)} />}
-        {!panelOpen && <motion.span layoutId={`bv-gift-${day.n}`} className="bv-tile__portal" style={{ borderRadius: 14 }} aria-hidden="true" />}
+        {!panelOpen && !opening && <motion.span layoutId={`bv-gift-${day.n}`} className="bv-tile__portal" style={{ borderRadius: 14 }} aria-hidden="true" />}
       </button>
       <span className="bv-hint">{hint}</span>
     </li>

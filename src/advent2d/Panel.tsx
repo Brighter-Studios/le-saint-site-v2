@@ -42,13 +42,15 @@ interface Props {
   day: CalendarDay;
   prev?: CalendarDay;
   next?: CalendarDay;
+  /** The door is bursting open: the panel comes out of the light. */
+  burst: boolean;
   onClose(): void;
   onGo(day: CalendarDay): void;
 }
 
 const ease = [0.23, 1, 0.32, 1] as const;
 
-export function Panel({ day, prev, next, onClose, onGo }: Props) {
+export function Panel({ day, prev, next, burst, onClose, onGo }: Props) {
   const reduce = useReducedMotion();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -132,10 +134,14 @@ export function Panel({ day, prev, next, onClose, onGo }: Props) {
         aria-modal="true"
         aria-labelledby="bv-panel-title"
         style={{ borderRadius: 26 }}
-        initial={reduce ? { opacity: 0 } : undefined}
-        animate={reduce ? { opacity: 1 } : undefined}
+        initial={reduce ? { opacity: 0 } : burst ? { opacity: 0, scale: 0.3 } : undefined}
+        animate={reduce ? { opacity: 1 } : burst ? { opacity: 1, scale: 1 } : undefined}
         exit={reduce ? { opacity: 0 } : undefined}
-        transition={{ type: 'spring', stiffness: 190, damping: 26, mass: 0.9 }}
+        transition={
+          burst
+            ? { type: 'spring', duration: 0.8, bounce: 0.28, delay: 0.12, opacity: { duration: 0.25, delay: 0.12 } }
+            : { type: 'spring', stiffness: 190, damping: 26, mass: 0.9 }
+        }
       >
         <motion.div className="bv-panel__inner" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.2, delay: reduce ? 0 : 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
           <header className="bv-panel__head">

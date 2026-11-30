@@ -1,0 +1,85 @@
+/* A door ready to open: wrapped as a present, with a satin ribbon, a bow and an "Open" tag. */
+
+.bv-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.bv-wrap__band {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: 13%;
+  width: 9%;
+  background: linear-gradient(90deg, #e7a6d6, #fff1f9 32%, #ffd5ee 62%, #d995cc);
+  box-shadow: 0 0 10px rgb(255 190 235 / 0.75);
+}
+.bv-wrap__bow {
+  position: absolute;
+  left: 17.5%;
+  top: 0;
+  width: 36%;
+  overflow: visible;
+  translate: -50% -48%;
+  filter: drop-shadow(0 2px 4px rgb(40 10 60 / 0.5));
+}
+
+.bv-tile.bv-tile--ready .bv-tile__glass {
+  border-color: rgb(255 232 247 / 0.95);
+  background:
+    radial-gradient(80% 85% at 62% 118%, rgb(255 168 205 / 0.85), transparent 70%),
+    linear-gradient(160deg, #8d6fd6 0%, #7650b4 48%, #a8539c 100%);
+}
+.bv-tile.bv-tile--eve.bv-tile--ready .bv-tile__glass {
+  border-color: rgb(255 232 205 / 0.95);
+  background:
+    radial-gradient(80% 85% at 62% 118%, rgb(255 190 140 / 0.9), transparent 70%),
+    linear-gradient(160deg, #9a70c4 0%, #8a4f95 48%, #b8607a 100%);
+}
+.bv-tile--ready .bv-tile__cue {
+  left: 50%;
+  right: auto;
+  bottom: 9%;
+  translate: -50% 0;
+  padding: 0.42em 0.9em 0.42em 1.14em;
+  border-radius: 99px;
+  background: #fff4fb;
+  box-shadow: 0 0 14px rgb(255 190 235 / 0.9);
+  color: #4a2472;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The bow gives a little tug now and then, to ask for a click. */
+  .bv-tile--ready .bv-wrap__bow {
+    animation: bv-bow-tug 3.6s ease-in-out infinite;
+  }
+}
+@keyframes bv-bow-tug {
+  0%,
+  72%,
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+  78% {
+    rotate: -9deg;
+    scale: 1.1;
+  }
+  85% {
+    rotate: 7deg;
+    scale: 1.08;
+  }
+  92% {
+    rotate: -3deg;
+    scale: 1.02;
+  }
+}
+
+.bv-opening__card .bv-wrap__band {
+  box-shadow: 0 0 24px rgb(255 190 235 / 0.85);
+}

@@ -1,0 +1,96 @@
+/*
+ * Opening a door: a larger copy of the tile floats to the centre over a darkened sky, while the light is drawn
+ * on a canvas above it (openingFx.ts). The script drives transform, opacity, --charge and --white.
+ */
+
+.bv-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+}
+.bv-opening.is-burst {
+  pointer-events: none;
+}
+.bv-opening__veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgb(70 46 140 / 0.55), rgb(14 9 36 / 0.9) 48%, rgb(6 3 20 / 0.96));
+}
+.bv-opening__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bv-opening__card {
+  --cw: min(360px, 64vw, 70dvh);
+  --charge: 0;
+  --white: 0;
+  position: absolute;
+  left: calc(50% - var(--cw) / 2);
+  top: calc(50% - var(--cw) / 3.2);
+  display: grid;
+  place-items: center;
+  width: var(--cw);
+  aspect-ratio: 1.6;
+  border-radius: calc(var(--cw) / 12);
+  /* Hidden until the first frame has put it over its tile. */
+  transform: scale(0);
+  isolation: isolate;
+}
+.bv-opening__card > * {
+  position: absolute;
+}
+.bv-opening__halo {
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 0 60px 6px rgb(255 172 228 / 0.85),
+    0 0 150px 30px rgb(160 124 255 / 0.7);
+  opacity: calc(0.25 + 0.75 * var(--charge));
+}
+.bv-opening__glass {
+  inset: 0;
+  border: 1.5px solid rgb(255 238 250 / 0.9);
+  border-radius: inherit;
+  background:
+    radial-gradient(80% 85% at 62% 118%, rgb(255 168 205 / 0.85), transparent 70%),
+    linear-gradient(160deg, #8d6fd6 0%, #7650b4 48%, #a8539c 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    inset 0 0 50px rgb(255 190 240 / 0.45);
+}
+.bv-opening__num {
+  font-family: var(--serif-it);
+  font-style: italic;
+  font-size: calc(var(--cw) * 0.3);
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  color: #fff;
+  text-shadow:
+    0 0 22px rgb(255 206 240 / 0.95),
+    0 0 50px rgb(196 150 255 / 0.9);
+}
+/* The glass turns to pure light just before it breaks. */
+.bv-opening__white {
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(closest-side, #fff 45%, #ffe2f8);
+  box-shadow: 0 0 80px 24px rgb(255 226 250 / 0.9);
+  opacity: var(--white);
+}
+
+/* The calendar is pulled towards the door while it charges. */
+.bv-page .bv-scroll {
+  transition: scale 0.6s var(--ease-out);
+}
+.bv-page.is-charging .bv-scroll {
+  scale: 0.9;
+  transition: scale 2.4s cubic-bezier(0.55, 0, 0.85, 0.4);
+}
