@@ -2,7 +2,9 @@ import { motion } from 'motion/react';
 import { type CSSProperties, type PointerEvent, memo, useState } from 'react';
 import { type CalendarDay, dayDate, humanWait } from '../advent/calendar';
 import { rng } from '../scene/rand';
+import { GIFT_DAYS } from './giftDays';
 import { GiftWrap } from './GiftWrap';
+import './ready.css';
 import { Sparkle } from './Sparkle';
 
 export type TileState = 'locked' | 'ready' | 'opened';
@@ -95,7 +97,13 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
         )}
         <span className="bv-tile__aurora" aria-hidden="true" />
         <span className="bv-tile__sheen" aria-hidden="true" />
-        {state === 'ready' && <GiftWrap />}
+        {state === 'ready' && GIFT_DAYS.has(day.n) && <GiftWrap />}
+        {state === 'ready' && (
+          <>
+            <span className="bv-tile__wave" aria-hidden="true" />
+            <span className="bv-tile__wave bv-tile__wave--echo" aria-hidden="true" />
+          </>
+        )}
         <span className="bv-tile__num" aria-hidden="true">
           {String(day.n).padStart(2, '0')}
         </span>

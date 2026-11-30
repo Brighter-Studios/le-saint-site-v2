@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import './opening.css';
 import { playOpening, type Rect } from './openingFx';
+import { GIFT_DAYS } from './giftDays';
 import { GiftWrap } from './GiftWrap';
 
 interface Props {
@@ -60,7 +61,7 @@ export function Opening({ n, origin, onBoom, onDone }: Props) {
       <div ref={card} className="bv-opening__card">
         <span className="bv-opening__halo" />
         <span className="bv-opening__glass" />
-        <GiftWrap />
+        {GIFT_DAYS.has(n) && <GiftWrap />}
         <span className="bv-opening__num">{String(n).padStart(2, '0')}</span>
         <span className="bv-opening__white" />
       </div>

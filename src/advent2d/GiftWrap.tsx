@@ -1,6 +1,4 @@
-import './ready.css';
-
-/** The ribbon and bow that mark a door as ready to open. */
+/** The ribbon and bow of a gift day's door. Which days: giftDays.ts. */
 export function GiftWrap() {
   return (
     <span className="bv-wrap" aria-hidden="true">
