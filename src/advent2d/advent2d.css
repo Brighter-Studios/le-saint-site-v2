@@ -1077,6 +1077,8 @@
 }
 .bv-panel__head {
   position: relative;
+  /* Only the body scrolls: the head never gives up height to long content. */
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -1380,6 +1382,7 @@
   margin-top: 14px;
 }
 .bv-panel__nav {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   gap: 12px;
