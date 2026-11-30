@@ -5,11 +5,9 @@
 .coming-soon__brand { display: inline-flex; align-items: center; gap: .55rem; }
 .coming-soon__brand > span { font-weight: 800; font-size: 1.4rem; letter-spacing: -.06em; }
 .coming-soon__header sup { font-size: .42em; margin-left: .15em; vertical-align: top; }
-.coming-soon__header a { font-size: .9rem; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .35rem; }
-.coming-soon__header a span { margin-left: .5rem; }
 .coming-soon__content { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 4rem 1.25rem; pointer-events: none; }
 .coming-soon__content p { margin: 0; font-size: clamp(.85rem, 1.2vw, 1rem); }
 .coming-soon__content h1 { margin: .2em 0; font-size: clamp(3.5rem, 10vw, 10rem); line-height: .95; letter-spacing: -.065em; font-weight: 400; pointer-events: auto; }
 .coming-soon__footer { font-size: .75rem; opacity: .8; }
 @media (max-width: 600px) { .coming-soon__header, .coming-soon__footer { padding: 1.5rem; } .coming-soon__content h1 { font-size: clamp(3.2rem, 13vw, 5rem); } }
-@media (max-width: 420px) { .coming-soon__brand > span { font-size: 1.1rem; } .coming-soon__header a { white-space: nowrap; } }
+@media (max-width: 420px) { .coming-soon__brand > span { font-size: 1.1rem; } }
