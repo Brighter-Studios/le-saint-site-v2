@@ -87,17 +87,18 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
         onPointerMove={onMove}
       >
         <span className="bv-tile__glass" aria-hidden="true" />
+        {state === 'opened' && day.cover && (
+          <span className="bv-tile__cover" aria-hidden="true">
+            {/* A missing picture leaves the plain open door. */}
+            <img src={day.cover} alt="" decoding="async" draggable={false} onError={(e) => (e.currentTarget.hidden = true)} />
+          </span>
+        )}
         <span className="bv-tile__aurora" aria-hidden="true" />
         <span className="bv-tile__sheen" aria-hidden="true" />
         {state === 'ready' && <GiftWrap />}
         <span className="bv-tile__num" aria-hidden="true">
           {String(day.n).padStart(2, '0')}
         </span>
-        {state === 'opened' && day.title && (
-          <span className="bv-tile__title" aria-hidden="true">
-            {day.title}
-          </span>
-        )}
         {state === 'ready' && (
           <span className="bv-tile__cue" aria-hidden="true">
             Open

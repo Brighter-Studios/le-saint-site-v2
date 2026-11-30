@@ -13,6 +13,8 @@ export interface CalendarDay {
   wing?: Wing;
   tags?: string[];
   teaser?: string;
+  /** Picture shown faintly on the door once the day has been opened. */
+  cover?: string;
 }
 
 export interface Calendar {
