@@ -16,16 +16,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          code=$(curl --silent --show-error --connect-timeout 8 --max-time 20 --output /dev/null --write-out '%{http_code}' http://brighter-builds.com/advent/)
+          code=$(curl --user-agent "Advent-Monitor/${GITHUB_RUN_ID}" --silent --show-error --connect-timeout 8 --max-time 20 --output /dev/null --write-out '%{http_code}' http://brighter-builds.com/advent/)
           test "$code" = 301
       - name: Check HTTPS website
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --retry 2 --retry-delay 3 --connect-timeout 8 --max-time 20 https://brighter-builds.com/advent/ | grep -i '<!doctype html' > /dev/null
+          curl --user-agent "Advent-Monitor/${GITHUB_RUN_ID}" --fail --silent --show-error --retry 2 --retry-delay 3 --connect-timeout 8 --max-time 20 https://brighter-builds.com/advent/ | grep -i '<!doctype html' > /dev/null
       - name: Check API health and calendar
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --retry 2 --retry-delay 3 --connect-timeout 8 --max-time 20 https://brighter-builds.com/api/advent/health | jq -e '.ok == true' > /dev/null
-          curl --fail --silent --show-error --retry 2 --retry-delay 3 --connect-timeout 8 --max-time 20 https://brighter-builds.com/api/advent/calendar | jq -e '.year == 2026 and (.days | length) == 25 and (.serverNow | type) == "string"' > /dev/null
+          curl --user-agent "Advent-Monitor/${GITHUB_RUN_ID}" --fail --silent --show-error --retry 2 --retry-delay 3 --connect-timeout 8 --max-time 20 https://brighter-builds.com/api/advent/health | jq -e '.ok == true' > /dev/null
+          curl --user-agent "Advent-Monitor/${GITHUB_RUN_ID}" --fail --silent --show-error --retry 2 --retry-delay 3 --connect-timeout 8 --max-time 20 https://brighter-builds.com/api/advent/calendar | jq -e '.year == 2026 and (.days | length) == 25 and (.serverNow | type) == "string"' > /dev/null
