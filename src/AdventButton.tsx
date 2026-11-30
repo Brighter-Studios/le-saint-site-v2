@@ -4,12 +4,6 @@ import './advent-button.css';
 const FLAKES = 14;
 const LIGHTS = 9;
 
-function tagLabel(now = new Date()) {
-  if (now.getMonth() === 11 && now.getDate() <= 24) return `Day ${now.getDate()}`;
-  if (now.getMonth() === 11) return 'All open';
-  return 'Dec 1';
-}
-
 export default function AdventButton() {
   return (
     <Link to="/advent/" className="advent-cta" aria-label="Advent 2026, open the calendar">
@@ -37,7 +31,6 @@ export default function AdventButton() {
       <span className="advent-cta__lights" aria-hidden="true">
         {Array.from({ length: LIGHTS }, (_, i) => <i key={i} style={{ '--i': i } as React.CSSProperties} />)}
       </span>
-      <span className="advent-cta__tag" aria-hidden="true">{tagLabel()}</span>
     </Link>
   );
 }
