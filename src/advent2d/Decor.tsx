@@ -1,13 +1,22 @@
-import { type CSSProperties, useEffect, useMemo, useRef } from 'react';
+import { type CSSProperties, memo, useEffect, useMemo, useRef } from 'react';
 import { rng } from '../scene/rand';
 import { bough } from './frost';
-import { type Pointer, startSky } from './sky';
+import { startSky } from './sky';
 import { Sparkle } from './Sparkle';
 
 /** Night sky, aurora, stars, snow and silk ribbons. */
-export function Sky({ pointer, still }: { pointer: Pointer; still: boolean }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useEffect(() => (canvas.current ? startSky(canvas.current, pointer, { still }) : undefined), [pointer, still]);
+export const Sky = memo(function Sky() {
+  const stars = useRef<HTMLCanvasElement>(null);
+  const topLeft = useRef<HTMLCanvasElement>(null);
+  const bottomRight = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const stops = [
+      startSky(stars.current!, 'stars'),
+      startSky(topLeft.current!, 'tl'),
+      startSky(bottomRight.current!, 'br'),
+    ];
+    return () => stops.forEach((stop) => stop());
+  }, []);
   return (
     <div className="bv-sky" aria-hidden="true">
       <div className="bv-sky__nebula bv-sky__nebula--a" />
@@ -17,11 +26,13 @@ export function Sky({ pointer, still }: { pointer: Pointer; still: boolean }) {
         <div className="bv-aurora__curtain" />
         <div className="bv-aurora__curtain bv-aurora__curtain--2" />
       </div>
-      <canvas ref={canvas} className="bv-sky__canvas" />
+      <canvas ref={stars} className="bv-sky__canvas" />
+      <canvas ref={topLeft} className="bv-ribbons bv-ribbons--tl" />
+      <canvas ref={bottomRight} className="bv-ribbons bv-ribbons--br" />
       <div className="bv-sky__vignette" />
     </div>
   );
-}
+});
 
 interface BoughSpec {
   seed: number;
@@ -46,14 +57,15 @@ function FrostBough({ spec, gradientId }: { spec: BoughSpec; gradientId: string 
     transformOrigin: `${-b.box.x * s}px ${-b.box.y * s}px`,
     rotate: `${spec.angle}deg`,
     '--d': `${spec.delay}ms`,
-    '--sway-dur': `${7 + (spec.seed % 5)}s`,
   } as CSSProperties;
   return (
-    <svg className="bv-bough" style={style} viewBox={`${b.box.x} ${b.box.y} ${b.box.w} ${b.box.h}`} aria-hidden="true">
-      <path d={b.stems} fill="none" stroke="#7a66c2" strokeWidth="1.8" strokeLinecap="round" opacity="0.9" />
-      <path d={b.needles} fill="none" stroke={`url(#${gradientId})`} strokeWidth="1.25" strokeLinecap="round" />
-      <path d={b.frost} fill="#fff2fd" opacity="0.7" />
-    </svg>
+    <div className="bv-bough" style={style}>
+      <svg viewBox={`${b.box.x} ${b.box.y} ${b.box.w} ${b.box.h}`}>
+        <path d={b.stems} fill="none" stroke="#7a66c2" strokeWidth="1.8" strokeLinecap="round" opacity="0.9" />
+        <path d={b.needles} fill="none" stroke={`url(#${gradientId})`} strokeWidth="1.25" strokeLinecap="round" />
+        <path d={b.frost} fill="#fff2fd" opacity="0.7" />
+      </svg>
+    </div>
   );
 }
 
@@ -92,29 +104,44 @@ function FrostCorner({ corner, specs }: { corner: 'tr' | 'bl'; specs: BoughSpec[
   );
 }
 
-export function Frost() {
+export const Frost = memo(function Frost() {
   return (
     <>
       <FrostCorner corner="tr" specs={TOP_RIGHT} />
       <FrostCorner corner="bl" specs={BOTTOM_LEFT} />
     </>
   );
-}
+});
 
 const HILL_BACK = 'M0 80C220 70 460 200 720 205C980 210 1220 70 1440 60V320H0Z';
 const HILL_MID = 'M0 160C260 150 420 250 700 250C980 250 1180 150 1440 165V320H0Z';
 const HILL_FRONT = 'M0 250C300 230 520 300 760 296C1000 292 1200 240 1440 246V320H0Z';
 
+/** A glowing ridge made of stacked strokes: same look as a blur filter, much cheaper to paint. */
+function SoftRim({ d, width, opacity }: { d: string; width: number; opacity: number }) {
+  return (
+    <g fill="none" stroke="url(#bv-hill-rim)">
+      {[
+        [width + 12, 0.07],
+        [width + 7, 0.12],
+        [width + 2, 0.2],
+        [width - 3, 0.35],
+      ].map(([w, a]) => (
+        <path key={w} d={d} strokeWidth={w} opacity={a * opacity} />
+      ))}
+    </g>
+  );
+}
+
 /** Glowing snow dunes along the bottom, dusted with glitter. */
-export function Hills() {
+export const Hills = memo(function Hills() {
   const dust = useMemo(() => {
     const r = rng(77);
     return Array.from({ length: 70 }, () => ({
       x: r() * 1440,
       y: 120 + r() * 190,
       r: 0.6 + r() * 1.4,
-      d: r() * 4,
-      dur: 2 + r() * 3,
+      a: 0.25 + r() * 0.7,
     }));
   }, []);
   return (
@@ -144,36 +171,27 @@ export function Hills() {
             <stop offset="0.8" stopColor="#ffd9f3" />
             <stop offset="1" stopColor="#a8c4ff" stopOpacity="0.4" />
           </linearGradient>
-          <filter id="bv-rim-blur" x="-5%" y="-50%" width="110%" height="200%">
-            <feGaussianBlur stdDeviation="5" />
-          </filter>
         </defs>
-        <g className="bv-hills__layer bv-hills__layer--back">
-          <path d={HILL_BACK} fill="url(#bv-hill-back)" />
-          <path d={HILL_BACK} fill="none" stroke="url(#bv-hill-rim)" strokeWidth="5" filter="url(#bv-rim-blur)" opacity="0.5" />
-        </g>
-        <g className="bv-hills__layer bv-hills__layer--mid">
-          <path d={HILL_MID} fill="url(#bv-hill-mid)" />
-          <path d={HILL_MID} fill="none" stroke="url(#bv-hill-rim)" strokeWidth="7" filter="url(#bv-rim-blur)" opacity="0.8" />
-          <path d={HILL_MID} fill="none" stroke="url(#bv-hill-rim)" strokeWidth="1.2" opacity="0.9" vectorEffect="non-scaling-stroke" />
-        </g>
-        <g className="bv-hills__layer bv-hills__layer--front">
-          <path d={HILL_FRONT} fill="url(#bv-hill-front)" />
-          <path d={HILL_FRONT} fill="none" stroke="url(#bv-hill-rim)" strokeWidth="8" filter="url(#bv-rim-blur)" />
-          <path d={HILL_FRONT} fill="none" stroke="#fff3fb" strokeWidth="1.2" opacity="0.85" vectorEffect="non-scaling-stroke" />
-        </g>
+        <path d={HILL_BACK} fill="url(#bv-hill-back)" />
+        <SoftRim d={HILL_BACK} width={5} opacity={0.5} />
+        <path d={HILL_MID} fill="url(#bv-hill-mid)" />
+        <SoftRim d={HILL_MID} width={7} opacity={0.8} />
+        <path d={HILL_MID} fill="none" stroke="url(#bv-hill-rim)" strokeWidth="1.2" opacity="0.9" vectorEffect="non-scaling-stroke" />
+        <path d={HILL_FRONT} fill="url(#bv-hill-front)" />
+        <SoftRim d={HILL_FRONT} width={8} opacity={1} />
+        <path d={HILL_FRONT} fill="none" stroke="#fff3fb" strokeWidth="1.2" opacity="0.85" vectorEffect="non-scaling-stroke" />
         <g className="bv-hills__dust">
           {dust.map((p, i) => (
-            <circle key={i} cx={p.x} cy={p.y} r={p.r} style={{ animationDelay: `${p.d}s`, animationDuration: `${p.dur}s` }} />
+            <circle key={i} cx={p.x} cy={p.y} r={p.r} opacity={p.a} />
           ))}
         </g>
       </svg>
     </div>
   );
-}
+});
 
 /** The thin rounded frame with a sparkle in each corner. */
-export function Frame() {
+export const Frame = memo(function Frame() {
   return (
     <div className="bv-frame" aria-hidden="true">
       <svg className="bv-frame__line">
@@ -184,10 +202,10 @@ export function Frame() {
       ))}
     </div>
   );
-}
+});
 
-/** A few slow, large sparkles scattered over the sky, like in the key visuals. */
-export function SkySparkles() {
+/** A few large sparkles scattered over the sky, like in the key visuals. */
+export const SkySparkles = memo(function SkySparkles() {
   const spots = [
     { x: '4%', y: '6%', s: 22, d: 0 },
     { x: '27%', y: '27%', s: 18, d: 1.4 },
@@ -209,4 +227,4 @@ export function SkySparkles() {
       ))}
     </div>
   );
-}
+});

@@ -4,6 +4,13 @@
   background: #1b1636;
   scrollbar-color: #5a4a9c #1b1636;
 }
+/* The document never scrolls: the calendar and the chalet are two stacked screens. */
+.bv-root,
+.bv-root body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 
 .bv-page {
   --cream: #fbeef4;
@@ -19,15 +26,40 @@
   --fi: clamp(8px, 1.25vw, 18px);
   --tw: clamp(84px, min(9.4vw, calc((100dvh - 400px) / 2.95)), 148px);
   --fs: 1;
-  --px: 0;
-  --py: 0;
 
   position: relative;
-  min-height: 100dvh;
+  height: 100dvh;
   color: var(--cream);
   font-family: var(--serif);
   isolation: isolate;
-  overflow-x: clip;
+  overflow: clip;
+}
+
+/* ---------- Sections ---------- */
+
+.bv-slide {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Only the calendar scrolls, and only when it does not fit (phones, short windows). */
+.bv-scroll {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.bv-scroll::-webkit-scrollbar {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bv-scroll {
+    overflow: clip;
+  }
 }
 
 /* ---------- Sky ---------- */
@@ -52,33 +84,27 @@
 .bv-sky__nebula {
   position: absolute;
   border-radius: 50%;
-  filter: blur(60px);
-  translate: calc(var(--px) * -12px) calc(var(--py) * -8px);
-  animation: bv-drift 26s ease-in-out infinite alternate;
 }
 .bv-sky__nebula--a {
   left: -14vmax;
   top: -18vmax;
   width: 62vmax;
   height: 52vmax;
-  background: radial-gradient(closest-side, rgb(206 112 214 / 0.42), rgb(150 100 240 / 0.12) 60%, transparent);
+  background: radial-gradient(closest-side, rgb(206 112 214 / 0.361), rgb(206 112 214 / 0.260) 25%, rgb(150 100 240 / 0.180) 55%, rgb(150 100 240 / 0.054) 80%, transparent);
 }
 .bv-sky__nebula--b {
   right: -18vmax;
   top: 18vh;
   width: 56vmax;
   height: 46vmax;
-  background: radial-gradient(closest-side, rgb(112 128 255 / 0.28), rgb(170 110 240 / 0.1) 60%, transparent);
-  animation-duration: 32s;
-  animation-direction: alternate-reverse;
+  background: radial-gradient(closest-side, rgb(112 128 255 / 0.241), rgb(112 128 255 / 0.174) 25%, rgb(170 110 240 / 0.150) 55%, rgb(170 110 240 / 0.045) 80%, transparent);
 }
 .bv-sky__nebula--c {
   left: 18vw;
   bottom: -26vmax;
   width: 64vw;
   height: 46vmax;
-  background: radial-gradient(closest-side, rgb(196 128 255 / 0.36), rgb(255 140 210 / 0.12) 55%, transparent);
-  animation-duration: 22s;
+  background: radial-gradient(closest-side, rgb(196 128 255 / 0.310), rgb(196 128 255 / 0.223) 25%, rgb(255 140 210 / 0.180) 55%, rgb(255 140 210 / 0.054) 80%, transparent);
 }
 .bv-sky__vignette {
   position: absolute;
@@ -95,7 +121,6 @@
   height: 52vh;
   translate: -50% 0;
   opacity: 0.5;
-  mix-blend-mode: screen;
   -webkit-mask-image: radial-gradient(ellipse 48% 46% at 55% 58%, #000 25%, transparent 78%);
   mask-image: radial-gradient(ellipse 48% 46% at 55% 58%, #000 25%, transparent 78%);
   animation: bv-fade 3s ease-out 0.4s both;
@@ -104,19 +129,15 @@
   position: absolute;
   inset: 0;
   background:
-    repeating-linear-gradient(90deg, transparent 0 5px, rgb(206 160 255 / 0.32) 9px, transparent 15px, rgb(255 160 225 / 0.18) 21px, transparent 27px),
+    repeating-linear-gradient(90deg, rgb(218 160 242 / 0.09) 0, rgb(212 160 250 / 0.11) 12px, rgb(218 160 242 / 0.09) 27px),
     linear-gradient(to top, transparent 10%, rgb(156 112 255 / 0.45) 45%, rgb(255 140 220 / 0.3) 70%, transparent 95%);
-  filter: blur(9px);
   transform-origin: 50% 100%;
-  animation: bv-aurora 17s ease-in-out infinite alternate;
 }
 .bv-aurora__curtain--2 {
   inset: 8% -10% 0 20%;
   background:
-    repeating-linear-gradient(90deg, transparent 0 7px, rgb(130 160 255 / 0.3) 11px, transparent 18px),
+    linear-gradient(rgb(130 160 255 / 0.09), rgb(130 160 255 / 0.09)),
     linear-gradient(to top, transparent 15%, rgb(120 140 255 / 0.4) 50%, transparent 92%);
-  animation-duration: 23s;
-  animation-direction: alternate-reverse;
 }
 
 .bv-sparkles {
@@ -124,14 +145,12 @@
   inset: 0;
   z-index: -3;
   pointer-events: none;
-  translate: calc(var(--px) * -8px) calc(var(--py) * -6px);
 }
 .bv-sparkles__item {
   position: absolute;
   translate: -50% -50%;
   animation:
-    bv-pop 1.2s var(--ease-spring) 1.8s both,
-    bv-twinkle 5s ease-in-out 3s infinite;
+    bv-pop 1.2s var(--ease-spring) 1.8s both;
 }
 
 /* ---------- Hills ---------- */
@@ -161,23 +180,12 @@
   height: 70%;
   translate: -50% 0;
   background:
-    radial-gradient(40% 60% at 50% 100%, rgb(255 170 230 / 0.45), transparent 70%),
-    radial-gradient(60% 80% at 20% 100%, rgb(140 160 255 / 0.3), transparent 70%),
-    radial-gradient(60% 80% at 85% 100%, rgb(255 150 220 / 0.28), transparent 70%);
-  filter: blur(20px);
+    radial-gradient(44% 66% at 50% 100%, rgb(255 170 230 / 0.42), rgb(255 170 230 / 0.16) 45%, transparent 78%),
+    radial-gradient(64% 86% at 20% 100%, rgb(140 160 255 / 0.28), rgb(140 160 255 / 0.1) 45%, transparent 78%),
+    radial-gradient(64% 86% at 85% 100%, rgb(255 150 220 / 0.26), rgb(255 150 220 / 0.1) 45%, transparent 78%);
 }
-.bv-hills__layer--back {
-  translate: calc(var(--px) * -4px) 0;
-}
-.bv-hills__layer--mid {
-  translate: calc(var(--px) * -9px) 0;
-}
-.bv-hills__layer--front {
-  translate: calc(var(--px) * -16px) 0;
-}
-.bv-hills__dust circle {
+.bv-hills__dust {
   fill: #fff6ff;
-  animation: bv-glitter 3s ease-in-out infinite;
 }
 
 /* ---------- Frosted boughs ---------- */
@@ -201,17 +209,21 @@
   position: absolute;
   left: 0;
   top: 0;
-  transform: translate(calc(var(--px) * -16px), calc(var(--py) * -10px)) scale(var(--fs));
+  transform: scale(var(--fs));
   transform-origin: 0 0;
 }
 .bv-bough {
   position: absolute;
+  animation:
+    bv-bough-in 2.4s var(--ease-out) var(--d) both;
+}
+
+.bv-bough svg {
+  display: block;
+  width: 100%;
+  height: 100%;
   overflow: visible;
   filter: drop-shadow(0 0 2px rgb(246 232 255 / 0.7)) drop-shadow(0 0 14px rgb(176 136 255 / 0.45));
-  will-change: transform;
-  animation:
-    bv-bough-in 2.4s var(--ease-out) var(--d) both,
-    bv-sway var(--sway-dur) ease-in-out calc(var(--d) + 2.4s) infinite alternate;
 }
 
 /* ---------- Frame ---------- */
@@ -247,8 +259,7 @@
   position: absolute;
   translate: -50% -50%;
   animation:
-    bv-pop 1s var(--ease-spring) 2.4s both,
-    bv-twinkle 6s ease-in-out 3.4s infinite;
+    bv-pop 1s var(--ease-spring) 2.4s both;
 }
 .bv-frame__star--tl {
   left: 16px;
@@ -312,7 +323,7 @@
 .bv-brand__name {
   letter-spacing: 0.5em;
   margin-right: -0.5em;
-  animation: bv-track-in 1.6s var(--ease-out) 0.35s both;
+  animation: bv-lift 1.6s var(--ease-out) 0.35s both;
 }
 .bv-brand sup {
   font-size: 0.5em;
@@ -382,17 +393,6 @@
 .bv-orbit--front .bv-orbit__glow {
   animation: bv-draw 1.1s var(--ease-out) 2.2s both;
 }
-.bv-orbit__glint {
-  stroke: #fff;
-  stroke-width: 2.6;
-  stroke-dasharray: 0.06 0.94;
-  stroke-dashoffset: 0.06;
-  opacity: 0;
-  animation: bv-glint-a 9s linear 3.6s infinite;
-}
-.bv-orbit--front .bv-orbit__glint {
-  animation-name: bv-glint-b;
-}
 .bv-title__star {
   position: absolute;
   z-index: 3;
@@ -406,7 +406,6 @@
   width: clamp(54px, 6.6vw, 104px);
   height: auto;
   aspect-ratio: 1;
-  animation: bv-breathe 4.5s ease-in-out 4.2s infinite;
 }
 
 .bv-year {
@@ -422,7 +421,7 @@
 .bv-year > span:nth-child(2) {
   letter-spacing: 0.55em;
   margin-right: -0.55em;
-  animation: bv-fade-up 1.2s var(--ease-out) 1.7s both;
+  animation: bv-lift 1.2s var(--ease-out) 1.7s both;
 }
 .bv-year .bv-rule {
   animation-delay: 1.8s;
@@ -475,14 +474,15 @@
   overflow: hidden;
   border-radius: inherit;
   border: 1px solid rgb(238 228 255 / 0.44);
-  background: linear-gradient(166deg, rgb(255 255 255 / 0.17) 0%, rgb(214 196 255 / 0.075) 38%, rgb(150 120 255 / 0.05) 70%, rgb(255 255 255 / 0.09) 100%);
+  /* No backdrop blur: 24 of them over a moving sky had to be recomputed every frame. */
+  background:
+    linear-gradient(166deg, rgb(255 255 255 / 0.17) 0%, rgb(214 196 255 / 0.075) 38%, rgb(150 120 255 / 0.05) 70%, rgb(255 255 255 / 0.09) 100%),
+    rgb(92 72 168 / 0.16);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.38),
     inset 0 -16px 28px -22px rgb(255 255 255 / 0.4),
     0 12px 30px -14px rgb(10 5 36 / 0.7),
     0 0 22px -8px rgb(196 160 255 / 0.45);
-  -webkit-backdrop-filter: blur(7px) saturate(1.25);
-  backdrop-filter: blur(7px) saturate(1.25);
   transition:
     border-color 0.45s var(--ease-out),
     box-shadow 0.45s var(--ease-out),
@@ -503,7 +503,6 @@
   overflow: hidden;
   border-radius: inherit;
   opacity: var(--gs);
-  mix-blend-mode: screen;
   pointer-events: none;
 }
 .bv-tile__aurora::before {
@@ -513,8 +512,6 @@
   background:
     radial-gradient(42% 60% at var(--gx) 112%, color-mix(in srgb, var(--ga) 80%, transparent), transparent 72%),
     radial-gradient(30% 46% at calc(100% - var(--gx)) 108%, color-mix(in srgb, var(--gb) 55%, transparent), transparent 72%);
-  animation: bv-tile-aurora 11s ease-in-out infinite alternate;
-  animation-delay: calc(var(--o) * -0.9s);
 }
 .bv-tile__aurora::after {
   content: '';
@@ -564,8 +561,7 @@
   translate: -50% -50%;
   pointer-events: none;
   animation:
-    bv-pop 0.9s var(--ease-spring) calc(1.75s + var(--o) * 70ms) both,
-    bv-twinkle 4.6s ease-in-out calc(2.8s + var(--o) * 0.41s) infinite;
+    bv-pop 0.9s var(--ease-spring) calc(1.75s + var(--o) * 70ms) both;
   transition: filter 0.4s;
 }
 .bv-tile__flash {
@@ -705,14 +701,12 @@
   stroke-dashoffset: 0.2;
   filter: drop-shadow(0 0 3px rgb(255 190 240 / 0.9));
 }
-.bv-tile--ready .bv-tile__orbit ellipse {
-  animation: bv-orbit-run 7s linear infinite;
-}
 .bv-tile--ready .bv-tile__glass {
-  animation: bv-ready 3s ease-in-out infinite;
-}
-.bv-tile--ready .bv-tile__heart {
-  animation: bv-heart 3s ease-in-out infinite;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    inset 0 -26px 32px -15px rgb(255 178 204 / 0.88),
+    0 12px 30px -14px rgb(10 5 36 / 0.7),
+    0 0 38px 0 rgb(255 172 228 / 0.65);
 }
 
 .bv-tile--opened .bv-tile__glass {
@@ -758,7 +752,6 @@
 }
 .bv-grid:has(.is-opening) .bv-tile:not(.is-opening) {
   opacity: 0.5;
-  filter: blur(1.5px) saturate(0.8);
 }
 
 /* Midnight: a comet drops onto the door that just unlocked. */
@@ -799,9 +792,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   color: #f7efff;
-  background: rgb(38 28 78 / 0.78);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: rgb(38 28 78 / 0.92);
   box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.6);
   opacity: 0;
   translate: -50% 6px;
@@ -842,7 +833,7 @@
   text-transform: uppercase;
   color: rgb(236 226 255 / 0.78);
   text-shadow: 0 0 10px rgb(30 20 70 / 0.9);
-  animation: bv-fade-up 1.1s var(--ease-out) 2.5s both;
+  animation: bv-lift 1.1s var(--ease-out) 2.5s both;
 }
 .bv-status--off {
   max-width: 46ch;
@@ -905,7 +896,7 @@
   letter-spacing: 0.5em;
   margin-right: -0.5em;
   white-space: nowrap;
-  animation: bv-track-in 1.6s var(--ease-out) 2.4s both;
+  animation: bv-lift 1.6s var(--ease-out) 2.4s both;
 }
 .bv-tagline .bv-rule {
   width: clamp(36px, 5.5vw, 80px);
@@ -941,7 +932,6 @@
   inset: -90%;
   border-radius: 50%;
   background: radial-gradient(circle, rgb(255 206 246 / 0.42), rgb(180 140 255 / 0.14) 38%, transparent 68%);
-  animation: bv-halo 5s ease-in-out infinite;
   pointer-events: none;
 }
 .bv-star__flare {
@@ -954,22 +944,28 @@
   background: linear-gradient(90deg, transparent, rgb(255 232 250 / 0.75) 50%, transparent);
   filter: blur(0.4px);
   pointer-events: none;
-  animation: bv-flare 6s ease-in-out infinite;
 }
 .bv-star__shape {
   position: absolute;
   inset: -45%;
   width: 190%;
   height: 190%;
-  overflow: visible;
-  filter: drop-shadow(0 0 8px rgb(255 226 250 / 0.95)) drop-shadow(0 0 28px rgb(200 150 255 / 0.65));
   transition:
     scale 0.7s var(--ease-spring),
     rotate 0.9s var(--ease-out);
 }
+.bv-star__shape svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bv-star__body {
+  filter: drop-shadow(0 0 8px rgb(255 226 250 / 0.95)) drop-shadow(0 0 28px rgb(200 150 255 / 0.65));
+}
 .bv-star__rays {
-  transform-origin: 0 0;
-  animation: bv-spin 40s linear infinite;
+  filter: drop-shadow(0 0 8px rgb(255 226 250 / 0.8));
 }
 .bv-star__portal {
   position: absolute;
@@ -980,7 +976,7 @@
   opacity: 0.9;
 }
 .bv-star--ready .bv-star__shape {
-  animation: bv-star-ready 2.6s ease-in-out infinite;
+  scale: 1.08;
 }
 @media (hover: hover) and (pointer: fine) {
   .bv-star:hover .bv-star__shape {
@@ -1136,7 +1132,6 @@
   stroke-linecap: round;
   stroke-dasharray: 0.62 0.38;
   filter: drop-shadow(0 0 3px rgb(255 190 240 / 0.9));
-  animation: bv-orbit-run 8s linear infinite;
 }
 .bv-panel__mark-star {
   position: absolute;
@@ -1144,7 +1139,6 @@
   top: 0;
   translate: -50% -50%;
   z-index: 2;
-  animation: bv-twinkle 4s ease-in-out infinite;
 }
 .bv-panel__heading {
   position: relative;
@@ -1387,6 +1381,467 @@
   font-weight: 600;
 }
 
+
+/* ---------- Chalet house (calendar side) ---------- */
+
+.bv-house {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--fi) + clamp(18px, 3vw, 54px));
+  bottom: calc(var(--fi) + clamp(18px, 3.5vh, 44px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: bv-fade-up 1.2s var(--ease-out) 3s both;
+}
+.bv-house:focus-visible {
+  outline: 2px solid #ffc35c;
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+.bv-house__img {
+  display: block;
+  width: clamp(60px, 5vw, 80px);
+  height: auto;
+  user-select: none;
+  filter: drop-shadow(0 8px 8px rgb(18 10 48 / 0.45));
+  transition: translate 0.35s var(--ease-out);
+}
+/* Warm on dark: the one spot of orange in the violet scene, so the countdown is found without a label. */
+.bv-house__clock {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  padding: 5px 11px 4px;
+  border: 1px solid rgb(255 195 92 / 0.5);
+  border-radius: 8px;
+  white-space: nowrap;
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: #ffd486;
+  background: rgb(42 23 13 / 0.85);
+  box-shadow: 0 8px 18px -10px rgb(0 0 0 / 0.7);
+}
+.bv-house__days small {
+  margin-left: 1px;
+  font-size: 0.72em;
+  opacity: 0.8;
+}
+.bv-house:active .bv-house__img {
+  translate: 0 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bv-house:hover .bv-house__img {
+    translate: 0 -4px;
+  }
+}
+
+.bv-chalet__back svg,
+.bv-chalet__enter svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Chalet ---------- */
+
+.bv-chalet {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0a1530;
+  color: #f2f6ff;
+  outline: none;
+}
+.bv-chalet:not(.is-active) * {
+  animation-play-state: paused !important;
+}
+.bv-chalet__view {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A box with the picture's 2:1 ratio that covers the screen, so the overlays line up with it. */
+.bv-chalet__cam {
+  --cx: 0;
+  --cy: 0;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 200dvh);
+  height: max(100dvh, 50vw);
+  translate: calc(-50% + var(--cx) * -18px) calc(-50% + var(--cy) * -10px);
+  scale: 1.14;
+  transition: scale 2.8s var(--ease-out);
+}
+.bv-chalet.is-active .bv-chalet__cam {
+  scale: 1;
+  transition-delay: 0.15s;
+}
+.bv-chalet__drift {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  animation: bv-cam-drift 46s ease-in-out infinite alternate;
+}
+.bv-chalet__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+.bv-chalet__light {
+  position: absolute;
+  width: var(--s);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  will-change: opacity, transform;
+  animation: bv-glow 4.6s ease-in-out infinite;
+}
+.bv-chalet__light--gold {
+  background: radial-gradient(circle, rgb(255 222 120 / 0.75), rgb(255 186 70 / 0.22) 35%, transparent 68%);
+}
+.bv-chalet__light--amber {
+  background: radial-gradient(circle, rgb(255 190 110 / 0.6), rgb(255 140 60 / 0.16) 40%, transparent 70%);
+  animation-duration: 3.2s;
+}
+.bv-chalet__glint {
+  position: absolute;
+  translate: -50% -50%;
+  opacity: 0;
+  will-change: opacity, transform;
+  animation: bv-glint 6s ease-in-out infinite;
+}
+
+/* Low ground mist drifting across the clearing. */
+.bv-chalet__mist span {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  bottom: -6%;
+  height: 34%;
+  background: radial-gradient(ellipse 50% 50% at 50% 60%, rgb(190 214 255 / 0.22), transparent 70%);
+  filter: blur(18px);
+  mix-blend-mode: screen;
+  will-change: transform;
+  animation: bv-mist 38s ease-in-out infinite alternate;
+}
+.bv-chalet__mist span + span {
+  bottom: 14%;
+  height: 22%;
+  opacity: 0.7;
+  animation-duration: 53s;
+  animation-direction: alternate-reverse;
+}
+.bv-chalet__snow,
+.bv-chalet__frost {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Cold grade, and a darker side for the text. */
+.bv-chalet__grade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 80% at 46% 55%, transparent 45%, rgb(4 10 30 / 0.55)),
+    linear-gradient(to left, rgb(6 12 34 / 0.86), rgb(6 12 34 / 0.62) 24%, rgb(6 12 34 / 0.2) 38%, transparent 50%);
+}
+
+/* Frost creeps in from the edges of the screen once the chalet comes into view. */
+@property --bv-clear {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+.bv-chalet__frost,
+.bv-chalet__rime {
+  --bv-clear: 96%;
+  -webkit-mask-image: radial-gradient(ellipse 78% 74% at 46% 50%, transparent var(--bv-clear), #000 calc(var(--bv-clear) + 34%));
+  mask-image: radial-gradient(ellipse 78% 74% at 46% 50%, transparent var(--bv-clear), #000 calc(var(--bv-clear) + 34%));
+  transition: --bv-clear 3.6s var(--ease-out);
+}
+.bv-chalet.is-active .bv-chalet__frost,
+.bv-chalet.is-active .bv-chalet__rime {
+  --bv-clear: 58%;
+  transition-delay: 0.5s;
+}
+.bv-chalet__frost {
+  opacity: 0.85;
+}
+.bv-chalet__rime {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  mix-blend-mode: screen;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.86 0 0 0 0 0.93 0 0 0 0 1 0 0 0 1.6 -0.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Chalet: text column ---------- */
+
+.bv-chalet__aside {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: calc(var(--fi) + clamp(28px, 5vw, 96px));
+  width: min(340px, 30vw);
+  translate: 0 -50%;
+  display: grid;
+  gap: 18px;
+  text-shadow: 0 1px 14px rgb(4 10 30 / 0.8);
+}
+.bv-chalet__aside > * {
+  opacity: 0;
+  translate: 0 14px;
+  filter: blur(6px);
+  transition:
+    opacity 0.9s var(--ease-out),
+    translate 0.9s var(--ease-out),
+    filter 0.9s var(--ease-out);
+}
+.bv-chalet.is-active .bv-chalet__aside > * {
+  opacity: 1;
+  translate: 0 0;
+  filter: blur(0);
+}
+.bv-chalet.is-active .bv-chalet__aside > :nth-child(1) {
+  transition-delay: 0.45s;
+}
+.bv-chalet.is-active .bv-chalet__aside > :nth-child(2) {
+  transition-delay: 0.55s;
+}
+.bv-chalet.is-active .bv-chalet__aside > :nth-child(3) {
+  transition-delay: 0.65s;
+}
+.bv-chalet.is-active .bv-chalet__aside > :nth-child(4) {
+  transition-delay: 0.75s;
+}
+.bv-chalet.is-active .bv-chalet__aside > :nth-child(5) {
+  transition-delay: 0.85s;
+}
+.bv-chalet__title {
+  margin: 0;
+  font-family: var(--serif-it);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(2.6rem, 4.4vw, 4.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: #fbfdff;
+}
+.bv-chalet__lede {
+  margin: 0;
+  max-width: 30ch;
+  font-family: var(--serif);
+  font-size: clamp(1.02rem, 1.2vw, 1.18rem);
+  font-weight: 500;
+  line-height: 1.45;
+  color: rgb(228 236 255 / 0.86);
+}
+.bv-chalet__clock {
+  display: flex;
+  gap: clamp(14px, 1.6vw, 22px);
+  padding-top: 16px;
+  border-top: 1px solid rgb(206 222 255 / 0.22);
+}
+.bv-chalet__unit {
+  display: grid;
+  gap: 6px;
+}
+.bv-chalet__num {
+  font-family: var(--serif);
+  font-size: clamp(1.7rem, 2.3vw, 2.3rem);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  /* Counter sets its own font-variant inline; the feature still gets through. */
+  font-feature-settings: 'lnum';
+  color: #fff;
+}
+.bv-chalet__label {
+  font-family: var(--sans);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgb(206 222 255 / 0.62);
+}
+.bv-chalet__opened {
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid rgb(206 222 255 / 0.22);
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #ffe7a6;
+}
+.bv-chalet__enter {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bv-chalet__enter-ring {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  background: rgb(255 255 255 / 0.1);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition:
+    background-color 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out),
+    scale 0.2s var(--ease-out);
+}
+.bv-chalet__enter-ring svg {
+  width: 20px;
+  height: 20px;
+  transition: translate 0.3s var(--ease-out);
+}
+.bv-chalet__enter:active .bv-chalet__enter-ring {
+  scale: 0.94;
+}
+.bv-chalet__enter-text {
+  display: grid;
+  gap: 3px;
+}
+.bv-chalet__enter-text > span {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.bv-chalet__enter-text small {
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-style: italic;
+  color: rgb(214 228 255 / 0.7);
+}
+.bv-chalet__enter.is-locked {
+  cursor: default;
+}
+.bv-chalet__enter.is-locked .bv-chalet__enter-ring {
+  border-color: rgb(255 255 255 / 0.28);
+  background: rgb(255 255 255 / 0.04);
+}
+.bv-chalet__enter.is-locked .bv-chalet__enter-ring svg {
+  opacity: 0.6;
+}
+.bv-chalet__enter.is-nudge-a .bv-chalet__enter-ring {
+  animation: bv-shake-a 0.42s var(--ease-out);
+}
+.bv-chalet__enter.is-nudge-b .bv-chalet__enter-ring {
+  animation: bv-shake-b 0.42s var(--ease-out);
+}
+.bv-chalet__enter:focus-visible,
+.bv-chalet__back:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 6px;
+  border-radius: 999px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bv-chalet__enter:not(.is-locked):hover .bv-chalet__enter-ring {
+    background: rgb(255 255 255 / 0.22);
+    border-color: #fff;
+  }
+  .bv-chalet__enter:not(.is-locked):hover .bv-chalet__enter-ring svg {
+    translate: 3px 0;
+  }
+  .bv-chalet__back:hover {
+    color: #fff;
+  }
+}
+
+.bv-chalet__back {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--fi) + 18px);
+  right: calc(var(--fi) + clamp(28px, 5vw, 96px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  font-family: var(--sans);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgb(214 228 255 / 0.7);
+  cursor: pointer;
+  transition: color 0.2s var(--ease-out);
+}
+
+@media (max-width: 960px) {
+  /* Leaves room at the end of the scroll so the house never hides the last row. */
+  .bv-main {
+    padding-bottom: calc(var(--fi) + 110px);
+  }
+  .bv-house {
+    right: calc(var(--fi) + 10px);
+    bottom: calc(var(--fi) + 10px);
+  }
+  .bv-house__img {
+    width: 52px;
+  }
+  .bv-house__clock {
+    padding: 4px 9px 3px;
+    font-size: 0.85rem;
+  }
+  /* The picture keeps the centre; the text sits low, over a darker floor. */
+  .bv-chalet__grade {
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 40%, transparent 45%, rgb(4 10 30 / 0.5)),
+      linear-gradient(to top, rgb(6 12 34 / 0.88), rgb(6 12 34 / 0.4) 34%, transparent 52%);
+  }
+  .bv-chalet__aside {
+    top: auto;
+    left: calc(var(--fi) + 22px);
+    right: calc(var(--fi) + 22px);
+    bottom: calc(var(--fi) + 22px);
+    width: auto;
+    translate: none;
+    gap: 14px;
+  }
+  .bv-chalet__lede {
+    display: none;
+  }
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1200px) {
@@ -1463,6 +1918,70 @@
 
 /* ---------- Keyframes ---------- */
 
+@keyframes bv-cam-drift {
+  0% {
+    transform: translate(-0.6%, 0.4%) scale(1.07) rotate(-0.25deg);
+  }
+  50% {
+    transform: translate(0.5%, -0.5%) scale(1.1) rotate(0.15deg);
+  }
+  100% {
+    transform: translate(1%, 0.6%) scale(1.08) rotate(0.3deg);
+  }
+}
+@keyframes bv-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+@keyframes bv-glint {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+@keyframes bv-mist {
+  from {
+    transform: translateX(-6%);
+  }
+  to {
+    transform: translateX(6%);
+  }
+}
+@keyframes bv-shake-a {
+  20%,
+  60% {
+    translate: -4px 0;
+  }
+  40%,
+  80% {
+    translate: 4px 0;
+  }
+}
+@keyframes bv-shake-b {
+  20%,
+  60% {
+    translate: -4px 0;
+  }
+  40%,
+  80% {
+    translate: 4px 0;
+  }
+}
+
+
 @keyframes bv-fade {
   from {
     opacity: 0;
@@ -1473,6 +1992,12 @@
     opacity: 0;
     transform: translateY(10px);
     filter: blur(6px);
+  }
+}
+@keyframes bv-lift {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
 }
 @keyframes bv-draw {
@@ -1489,25 +2014,16 @@
     opacity: 0;
   }
 }
-@keyframes bv-track-in {
-  from {
-    opacity: 0;
-    letter-spacing: 1.1em;
-    filter: blur(6px);
-  }
-}
 @keyframes bv-letter-in {
   from {
     opacity: 0;
     transform: translateY(0.28em) rotate(5deg);
-    filter: blur(14px);
   }
 }
 @keyframes bv-tile-in {
   from {
     opacity: 0;
     transform: translateY(24px) scale(0.92);
-    filter: blur(8px);
   }
 }
 @keyframes bv-pop {
@@ -1537,76 +2053,6 @@
     rotate: 0deg;
   }
 }
-@keyframes bv-twinkle {
-  0%,
-  100% {
-    opacity: 1;
-    rotate: 0deg;
-  }
-  45% {
-    opacity: 0.55;
-    rotate: 0deg;
-  }
-  55% {
-    opacity: 1;
-    rotate: 45deg;
-  }
-  70% {
-    rotate: 90deg;
-  }
-}
-@keyframes bv-breathe {
-  0%,
-  100% {
-    scale: 0.94;
-    opacity: 0.9;
-  }
-  50% {
-    scale: 1.06;
-    opacity: 1;
-  }
-}
-@keyframes bv-glint-a {
-  0% {
-    stroke-dashoffset: 0.06;
-    opacity: 1;
-  }
-  38% {
-    stroke-dashoffset: -1;
-    opacity: 1;
-  }
-  38.1%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes bv-glint-b {
-  0%,
-  37.9% {
-    opacity: 0;
-    stroke-dashoffset: 0.06;
-  }
-  38% {
-    stroke-dashoffset: 0.06;
-    opacity: 1;
-  }
-  76% {
-    stroke-dashoffset: -1;
-    opacity: 1;
-  }
-  76.1%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes bv-drift {
-  from {
-    transform: translate(0, 0) scale(1);
-  }
-  to {
-    transform: translate(4vw, 3vh) scale(1.1);
-  }
-}
 @keyframes bv-aurora {
   from {
     transform: skewX(-14deg) translateX(-5%) scaleY(0.92);
@@ -1623,54 +2069,10 @@
     transform: translateY(50px);
   }
 }
-@keyframes bv-glitter {
-  0%,
-  100% {
-    opacity: 0.15;
-  }
-  50% {
-    opacity: 0.95;
-  }
-}
 @keyframes bv-bough-in {
   from {
     opacity: 0;
     transform: rotate(-7deg) scale(0.9);
-  }
-}
-@keyframes bv-sway {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(1.8deg);
-  }
-}
-@keyframes bv-tile-aurora {
-  from {
-    transform: translateX(-8%);
-    opacity: 0.75;
-  }
-  to {
-    transform: translateX(8%);
-    opacity: 1;
-  }
-}
-@keyframes bv-ready {
-  0%,
-  100% {
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.55),
-      inset 0 -24px 30px -16px rgb(255 172 196 / 0.75),
-      0 12px 30px -14px rgb(10 5 36 / 0.7),
-      0 0 26px -4px rgb(255 172 228 / 0.5);
-  }
-  50% {
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.7),
-      inset 0 -28px 32px -14px rgb(255 182 210 / 0.95),
-      0 12px 30px -14px rgb(10 5 36 / 0.7),
-      0 0 44px 2px rgb(255 172 228 / 0.75);
   }
 }
 @keyframes bv-heart {
@@ -1682,11 +2084,6 @@
   50% {
     opacity: 0.7;
     scale: 1.6 1.06;
-  }
-}
-@keyframes bv-orbit-run {
-  to {
-    stroke-dashoffset: -0.8;
   }
 }
 @keyframes bv-open {
@@ -1757,45 +2154,6 @@
   from {
     opacity: 0;
     transform: translateY(30px) scale(0.6);
-    filter: blur(8px);
-  }
-}
-@keyframes bv-halo {
-  0%,
-  100% {
-    opacity: 0.75;
-    transform: scale(0.94);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-@keyframes bv-flare {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scaleX(0.85);
-  }
-  50% {
-    opacity: 0.95;
-    transform: scaleX(1.05);
-  }
-}
-@keyframes bv-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes bv-star-ready {
-  0%,
-  100% {
-    scale: 1;
-    filter: drop-shadow(0 0 8px rgb(255 226 250 / 0.95)) drop-shadow(0 0 28px rgb(200 150 255 / 0.65));
-  }
-  50% {
-    scale: 1.12;
-    filter: drop-shadow(0 0 14px #fff) drop-shadow(0 0 46px rgb(255 160 230 / 0.85));
   }
 }
 @keyframes bv-star-burst {

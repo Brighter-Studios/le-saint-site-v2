@@ -1,0 +1,292 @@
+/*
+ * Calendar motion, switched by the button at the top right.
+ * Rule for anything added here: animate only transform, translate, rotate, scale or opacity. Those are moved
+ * by the graphics card without repainting. No filters, shadows, strokes or backgrounds in keyframes.
+ */
+
+/* ---------- Button ---------- */
+
+.bv-motion {
+  position: absolute;
+  z-index: 6;
+  top: calc(var(--fi) + 14px);
+  right: calc(var(--fi) + 44px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px 0 16px;
+  border: 1px solid rgb(226 212 255 / 0.45);
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #f7efff;
+  background: rgb(38 28 78 / 0.82);
+  cursor: pointer;
+}
+.bv-motion:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.bv-motion__track {
+  width: 30px;
+  height: 18px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.18);
+}
+.bv-motion__knob {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.65);
+  transition: translate 0.25s var(--ease-out);
+}
+.bv-motion[aria-pressed='true'] .bv-motion__track {
+  background: #9a74e8;
+}
+.bv-motion[aria-pressed='true'] .bv-motion__knob {
+  translate: 12px 0;
+  background: #fff;
+}
+@media (max-width: 600px) {
+  .bv-motion {
+    top: calc(var(--fi) + 6px);
+    right: calc(var(--fi) + 6px);
+    padding-left: 10px;
+  }
+  .bv-motion__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ---------- Ribbons, snow, stars ---------- */
+
+.bv-ribbons {
+  position: absolute;
+}
+.bv-ribbons--tl {
+  left: 0;
+  top: 0;
+  width: 52%;
+  height: 80%;
+  transform-origin: 0 0;
+}
+.bv-ribbons--br {
+  left: 36%;
+  top: 18%;
+  width: 64%;
+  height: 82%;
+  transform-origin: 100% 100%;
+}
+.bv-weather {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bv-flake,
+.bv-twinkler {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgb(228 208 255 / 0.65) 45%, transparent);
+}
+.bv-flake {
+  top: -12px;
+}
+/* With motion off, the painted sky already has its own still snow and stars. */
+.bv-slide:not(.is-moving) .bv-weather {
+  display: none;
+}
+
+/* ---------- Switches ---------- */
+
+.bv-slide.is-still *,
+.bv-slide.is-still *::before,
+.bv-slide.is-still *::after {
+  animation: none !important;
+}
+
+.bv-slide.is-moving {
+  .bv-ribbons--tl {
+    animation: bvm-silk-tl 13s ease-in-out infinite alternate;
+  }
+  .bv-ribbons--br {
+    animation: bvm-silk-br 16s ease-in-out infinite alternate;
+  }
+  .bv-flake {
+    animation-name: bvm-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  .bv-twinkler {
+    animation-name: bvm-blink;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  .bv-frost--tr .bv-frost__anchor {
+    animation: bvm-sway 8s ease-in-out infinite alternate;
+  }
+  .bv-frost--bl .bv-frost__anchor {
+    transform-origin: 0 0;
+    animation: bvm-sway 10s ease-in-out -4s infinite alternate-reverse;
+  }
+  /* Entrance first, then the endless twinkle. */
+  .bv-sparkles__item {
+    animation:
+      bv-pop 1.2s var(--ease-spring) 1.8s both,
+      bvm-twinkle 5s ease-in-out 3s infinite;
+  }
+  .bv-sparkles__item:nth-child(even) {
+    animation-delay: 1.8s, 4.9s;
+  }
+  .bv-frame__star {
+    animation:
+      bv-pop 1s var(--ease-spring) 2.4s both,
+      bvm-twinkle 6s ease-in-out 3.4s infinite;
+  }
+  .bv-tile__spark {
+    animation: bv-pop 0.9s var(--ease-spring) calc(1.75s + var(--o) * 70ms) both;
+  }
+  /* One door in three twinkles: enough to sparkle, far fewer moving layers. */
+  .bv-cell:nth-child(3n + 1) .bv-tile__spark {
+    animation:
+      bv-pop 0.9s var(--ease-spring) calc(1.75s + var(--o) * 70ms) both,
+      bvm-twinkle 4.6s ease-in-out calc(2.8s + var(--o) * 0.41s) infinite;
+  }
+  .bv-title__star svg {
+    animation: bvm-pulse 4.5s ease-in-out infinite;
+  }
+  .bv-tile--ready::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 42px 3px rgb(255 172 228 / 0.7);
+    opacity: 0;
+    pointer-events: none;
+    animation: bvm-glow 3s ease-in-out infinite;
+  }
+  .bv-star__halo {
+    animation: bvm-pulse 5s ease-in-out infinite;
+  }
+  .bv-star__flare {
+    animation: bvm-flare 6s ease-in-out infinite;
+  }
+  .bv-star__rays {
+    animation: bvm-spin 40s linear infinite;
+  }
+  .bv-star--ready .bv-star__shape {
+    animation: bvm-beat 2.6s ease-in-out infinite;
+  }
+}
+
+/* Nothing moves behind the day panel or off screen. */
+.bv-slide.is-covered *,
+.bv-slide.is-covered *::before,
+.bv-slide.is-covered *::after {
+  animation-play-state: paused !important;
+}
+
+@keyframes bvm-silk-tl {
+  to {
+    transform: translate(-1.5%, -1%) scale(1.09, 0.95);
+  }
+}
+@keyframes bvm-silk-br {
+  to {
+    transform: scale(0.95, 1.09);
+  }
+}
+@keyframes bvm-fall {
+  from {
+    transform: translate(0, 0);
+    opacity: var(--alpha);
+  }
+  to {
+    transform: translate(var(--drift), calc(100vh + 24px));
+    opacity: var(--alpha);
+  }
+}
+@keyframes bvm-blink {
+  0%,
+  100% {
+    opacity: 0.1;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@keyframes bvm-sway {
+  to {
+    rotate: 1.6deg;
+  }
+}
+@keyframes bvm-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    rotate: 0deg;
+  }
+  45% {
+    opacity: 0.55;
+    rotate: 0deg;
+  }
+  55% {
+    opacity: 1;
+    rotate: 45deg;
+  }
+  70% {
+    rotate: 90deg;
+  }
+}
+@keyframes bvm-pulse {
+  0%,
+  100% {
+    opacity: 0.8;
+    scale: 0.94;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.07;
+  }
+}
+@keyframes bvm-glow {
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes bvm-flare {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scaleX(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scaleX(1.05);
+  }
+}
+@keyframes bvm-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes bvm-beat {
+  50% {
+    scale: 1.16;
+  }
+}

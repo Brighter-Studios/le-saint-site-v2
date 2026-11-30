@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { type CSSProperties, type PointerEvent, useEffect, useState } from 'react';
+import { type CSSProperties, type PointerEvent, memo, useEffect, useState } from 'react';
 import { type CalendarDay, dayDate, humanWait } from '../advent/calendar';
 import { rng } from '../scene/rand';
 import { Sparkle } from './Sparkle';
@@ -33,7 +33,7 @@ function glowFor(n: number) {
   };
 }
 
-export function Tile({ day, state, now, order, isNext, opening, panelOpen, arrived, onActivate }: Props) {
+export const Tile = memo(function Tile({ day, state, now, order, isNext, opening, panelOpen, arrived, onActivate }: Props) {
   const [nudge, setNudge] = useState(0);
   const wait = Date.parse(day.unlockAt) - now;
   const eve = day.n === 24;
@@ -47,12 +47,12 @@ export function Tile({ day, state, now, order, isNext, opening, panelOpen, arriv
 
   const label =
     state === 'locked'
-      ? `${dayDate(day)}, fermé, s'ouvre ${humanWait(wait)}`
+      ? `${dayDate(day)}, closed, opens ${humanWait(wait)}`
       : state === 'ready'
-        ? `${dayDate(day)}, prêt à ouvrir`
-        : `${dayDate(day)}, déjà ouvert${day.title ? ` : ${day.title}` : ''}`;
+        ? `${dayDate(day)}, ready to open`
+        : `${dayDate(day)}, already opened${day.title ? ` : ${day.title}` : ''}`;
   const hint =
-    state === 'locked' ? `${dayDate(day)} · ${humanWait(wait)}` : state === 'ready' ? 'Ouvrir le cadeau' : (day.title ?? dayDate(day));
+    state === 'locked' ? `${dayDate(day)} · ${humanWait(wait)}` : state === 'ready' ? 'Open gift' : (day.title ?? dayDate(day));
 
   const onClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (state === 'locked') {
@@ -119,7 +119,7 @@ export function Tile({ day, state, now, order, isNext, opening, panelOpen, arriv
         )}
         {state === 'ready' && (
           <span className="bv-tile__cue" aria-hidden="true">
-            à ouvrir
+            to open
           </span>
         )}
         {isNext && state === 'locked' && (
@@ -133,8 +133,8 @@ export function Tile({ day, state, now, order, isNext, opening, panelOpen, arriv
         {!panelOpen && <motion.span layoutId={`bv-gift-${day.n}`} className="bv-tile__portal" style={{ borderRadius: 14 }} aria-hidden="true" />}
       </button>
       <span className={`bv-hint${nudge ? ' is-forced' : ''}`} id={`bv-nudge-${day.n}`} role={nudge ? 'status' : undefined}>
-        {nudge ? `Patience, il s'ouvre ${humanWait(wait)}` : hint}
+        {nudge ? `Please wait, it opens ${humanWait(wait)}` : hint}
       </span>
     </li>
   );
-}
+});

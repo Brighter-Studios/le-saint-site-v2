@@ -323,7 +323,8 @@ const ClickSpark = forwardRef<ClickSparkHandle, ClickSparkProps>(
       const frame = (now: number) => {
         raf = 0;
         for (const burst of [...bursts]) {
-          const elapsed = now - burst.start;
+          // A frame's timestamp can predate the click that started the burst.
+          const elapsed = Math.max(0, now - burst.start);
           const ctx = burst.ctx;
           ctx.setTransform(1, 0, 0, 1, 0, 0);
           ctx.clearRect(0, 0, burst.canvas.width, burst.canvas.height);

@@ -29,8 +29,8 @@ class DayBoundary extends Component<{ children: ReactNode }, { failed: boolean }
   render() {
     if (this.state.failed) {
       return (
-        <Notice title="Ce cadeau n'a pas pu s'afficher.">
-          Recharge la page. Si ça persiste, le contenu du jour a un souci et je le corrige vite.
+        <Notice title="This gift could not be displayed.">
+          Refresh the page. If this continues, there may be an issue with today’s content.
         </Notice>
       );
     }
@@ -149,11 +149,11 @@ export function Panel({ day, prev, next, onClose, onGo }: Props) {
             </motion.div>
             <div className="bv-panel__heading">
               <motion.p className="bv-panel__date" {...stagger(1)}>
-                {big ? '25 décembre · de la part de Suiveurtag' : dayDate(day)}
+                {big ? 'December 25 · from Suiveurtag' : dayDate(day)}
                 {day.wing && <span className={`bv-panel__wing bv-panel__wing--${day.wing}`}>{WING_LABEL[day.wing]}</span>}
               </motion.p>
               <motion.h2 id="bv-panel-title" className="bv-panel__title" {...stagger(2)}>
-                {day.title ?? (big ? 'Mon cadeau' : `Le cadeau du ${dayDate(day)}`)}
+                {day.title ?? (big ? 'My gift' : `The gift for  ${dayDate(day)}`)}
               </motion.h2>
               {day.tags && day.tags.length > 0 && (
                 <motion.ul className="bv-panel__tags" {...stagger(3)}>
@@ -173,23 +173,23 @@ export function Panel({ day, prev, next, onClose, onGo }: Props) {
 
           <motion.div className="bv-panel__body" {...stagger(4)}>
             {load.status === 'loading' && (
-              <div className="bv-panel__skeleton" aria-label="Ouverture du cadeau" role="status">
+              <div className="bv-panel__skeleton" aria-label="Opening gift" role="status">
                 <span />
                 <span />
                 <span />
               </div>
             )}
-            {load.status === 'empty' && <Notice title="Ce cadeau est encore en préparation.">Repasse un peu plus tard dans la journée.</Notice>}
+            {load.status === 'empty' && <Notice title="This gift is still being prepared.">Come back later today.</Notice>}
             {load.status === 'error' && (
               <Notice
-                title="Ce cadeau n'a pas pu s'ouvrir."
+                title="This gift could not be opened."
                 action={
                   <button type="button" className="bv-panel__retry" onClick={() => setAttempt((a) => a + 1)}>
-                    Réessayer
+                    Try again
                   </button>
                 }
               >
-                Vérifie ta connexion puis réessaie.
+                Check your connection and try again.
               </Notice>
             )}
             {load.status === 'ready' && (
@@ -199,10 +199,10 @@ export function Panel({ day, prev, next, onClose, onGo }: Props) {
             )}
           </motion.div>
 
-          <nav className="bv-panel__nav" aria-label="Autres cadeaux ouverts">
+          <nav className="bv-panel__nav" aria-label="Other opened gifts">
             {prev ? (
               <button type="button" onClick={() => onGo(prev)}>
-                <span className="bv-panel__nav-dir">← Précédent</span>
+                <span className="bv-panel__nav-dir">← Previous</span>
                 <span className="bv-panel__nav-day">{dayDate(prev)}</span>
               </button>
             ) : (
@@ -210,7 +210,7 @@ export function Panel({ day, prev, next, onClose, onGo }: Props) {
             )}
             {next && (
               <button type="button" className="bv-panel__nav-next" onClick={() => onGo(next)}>
-                <span className="bv-panel__nav-dir">Suivant →</span>
+                <span className="bv-panel__nav-dir">Next →</span>
                 <span className="bv-panel__nav-day">{dayDate(next)}</span>
               </button>
             )}

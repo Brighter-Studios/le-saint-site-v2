@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { type CSSProperties, memo } from 'react';
 import { Sparkle } from './Sparkle';
 
 const WORD = 'Advent';
@@ -12,13 +12,12 @@ function Orbit({ d, layer }: { d: string; layer: 'back' | 'front' }) {
       <g transform="rotate(-9 320 128)">
         <path className="bv-orbit__glow" d={d} pathLength={1} stroke="url(#bv-orbit-grad)" filter="url(#bv-orbit-blur)" />
         <path className="bv-orbit__line" d={d} pathLength={1} stroke="url(#bv-orbit-grad)" />
-        <path className="bv-orbit__glint" d={d} pathLength={1} />
       </g>
     </svg>
   );
 }
 
-export function Title() {
+export const Title = memo(function Title() {
   return (
     <header className="bv-head">
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
@@ -66,4 +65,4 @@ export function Title() {
       </p>
     </header>
   );
-}
+});

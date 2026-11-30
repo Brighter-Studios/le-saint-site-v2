@@ -160,7 +160,7 @@ function Code({ children, lang }: CodeProps) {
       <div className="kit-code__bar">
         <span>{lang ?? 'code'}</span>
         <button type="button" onClick={() => copy(children)}>
-          {copied ? 'Copié' : 'Copier'}
+          {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
       <pre>
@@ -187,7 +187,7 @@ function GiftReveal({ label, secret, hint }: GiftRevealProps) {
           >
             <code>{secret}</code>
             <button type="button" onClick={() => copy(secret)}>
-              {copied ? 'Copié' : 'Copier'}
+              {copied ? 'Copied' : 'Copy'}
             </button>
           </motion.div>
         ) : (
@@ -200,7 +200,7 @@ function GiftReveal({ label, secret, hint }: GiftRevealProps) {
             whileTap={{ scale: 0.97 }}
             onClick={() => setShown(true)}
           >
-            Révéler le code
+            Reveal code
           </motion.button>
         )}
       </AnimatePresence>

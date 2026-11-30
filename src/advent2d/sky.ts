@@ -1,20 +1,14 @@
 import { rng } from '../scene/rand';
 
 /**
- * The animated night: twinkling stars, drifting snow dust and the silk aurora ribbons, all on one canvas.
- * `pointer` is the smoothed parallax position in [-1, 1], written by the page.
+ * The night sky: stars, snow dust and the silk aurora ribbons. Everything is painted once and only repainted on
+ * resize; motion comes from CSS moving the finished canvases (see motion.css).
  */
-export interface Pointer {
-  x: number;
-  y: number;
-}
-
 interface Star {
   x: number;
   y: number;
   r: number;
   a: number;
-  speed: number;
   phase: number;
   cross: boolean;
 }
@@ -23,9 +17,6 @@ interface Flake {
   x: number;
   y: number;
   r: number;
-  vy: number;
-  drift: number;
-  phase: number;
   a: number;
 }
 
@@ -35,13 +26,12 @@ interface Ribbon {
   /** Width as a fraction of the viewport's short side. */
   width: number;
   strands: number;
-  /** How far the control points sway, in fraction of the viewport. */
+  /** How far the control points are nudged, in fraction of the viewport. */
   sway: number;
   speed: number;
   phase: number;
   alpha: number;
   colors: string[];
-  depth: number;
 }
 
 const RIBBONS: Ribbon[] = [
@@ -60,7 +50,6 @@ const RIBBONS: Ribbon[] = [
     phase: 0,
     alpha: 1,
     colors: ['#6f8dff', '#a98bff', '#f39ad8', '#ffe1f4'],
-    depth: 18,
   },
   {
     pts: [
@@ -76,7 +65,6 @@ const RIBBONS: Ribbon[] = [
     phase: 2.1,
     alpha: 0.55,
     colors: ['#8fb2ff', '#c9a6ff', '#ffb6e3'],
-    depth: 12,
   },
   {
     // Bottom right: sweeps up from the floor toward the right edge.
@@ -93,7 +81,6 @@ const RIBBONS: Ribbon[] = [
     phase: 1.3,
     alpha: 0.9,
     colors: ['#ff9fd6', '#b58dff', '#7d9dff', '#e8e4ff'],
-    depth: 22,
   },
   {
     pts: [
@@ -109,7 +96,6 @@ const RIBBONS: Ribbon[] = [
     phase: 4,
     alpha: 0.45,
     colors: ['#f6a1dc', '#b693ff'],
-    depth: 10,
   },
 ];
 
@@ -122,18 +108,17 @@ function cubic(p: [number, number][], t: number): [number, number] {
   return [a * p[0][0] + b * p[1][0] + c * p[2][0] + d * p[3][0], a * p[0][1] + b * p[1][1] + c * p[2][1] + d * p[3][1]];
 }
 
-export function startSky(canvas: HTMLCanvasElement, pointer: Pointer, opts: { still: boolean }) {
+/** The moment of the ribbons' motion that gets painted. */
+const T = 4;
+
+/** The stars sit on a still full-screen canvas; each ribbon corner has its own, so CSS can move it. */
+export type SkyLayer = 'stars' | 'tl' | 'br';
+
+export function startSky(canvas: HTMLCanvasElement, layer: SkyLayer) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
   let w = 0;
   let h = 0;
-  let dpr = 1;
-  let stars: Star[] = [];
-  let flakes: Flake[] = [];
-  let raf = 0;
-  const start = performance.now();
-  // Fade everything in on first paint.
-  const intro = opts.still ? 0 : 1400;
 
   // Pre-rendered glow sprite for snow and bright stars.
   const sprite = document.createElement('canvas');
@@ -150,50 +135,31 @@ export function startSky(canvas: HTMLCanvasElement, pointer: Pointer, opts: { st
   const seed = () => {
     const r = rng(2026);
     const count = Math.round((w * h) / 4200);
-    stars = Array.from({ length: count }, () => {
+    const stars: Star[] = Array.from({ length: count }, () => {
       const big = r() < 0.06;
-      return {
-        x: r() * w,
-        y: r() * h,
-        r: big ? 1.1 + r() * 0.9 : 0.35 + r() * 0.75,
-        a: 0.35 + r() * 0.65,
-        speed: 0.4 + r() * 1.6,
-        phase: r() * Math.PI * 2,
-        cross: big && r() < 0.5,
-      };
+      const x = r() * w;
+      const y = r() * h;
+      const radius = big ? 1.1 + r() * 0.9 : 0.35 + r() * 0.75;
+      return { x, y, r: radius, a: 0.35 + r() * 0.65, phase: r() * Math.PI * 2, cross: big && r() < 0.5 };
     });
     const fr = rng(1224);
-    flakes = Array.from({ length: Math.round(Math.min(70, w / 22)) }, () => ({
+    const flakes: Flake[] = Array.from({ length: Math.round(Math.min(70, w / 22)) }, () => ({
       x: fr() * w,
       y: fr() * h,
       r: 0.6 + fr() * 1.8,
-      vy: 6 + fr() * 14,
-      drift: 6 + fr() * 16,
-      phase: fr() * Math.PI * 2,
       a: 0.25 + fr() * 0.5,
     }));
-  };
-
-  const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = canvas.clientWidth;
-    h = canvas.clientHeight;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    seed();
-    if (opts.still) draw(start + 4000, 0);
+    return { stars, flakes };
   };
 
   const drawRibbon = (rb: Ribbon, t: number, k0: number) => {
     const S = Math.min(w, h);
     // On portrait screens the ribbons sweep across the doors: keep them quieter there.
     const k = k0 * (w < 700 ? 0.55 : 1);
-    const ox = pointer.x * rb.depth;
-    const oy = pointer.y * rb.depth * 0.6;
     const pts = rb.pts.map(([x, y], i) => {
       const s = Math.sin(t * rb.speed + rb.phase + i * 1.7);
       const c = Math.cos(t * rb.speed * 0.8 + rb.phase + i * 2.3);
-      return [(x + s * rb.sway) * w + ox, (y + c * rb.sway) * h + oy] as [number, number];
+      return [(x + s * rb.sway) * w, (y + c * rb.sway) * h] as [number, number];
     });
     const N = 48;
     const centre: [number, number][] = [];
@@ -210,7 +176,7 @@ export function startSky(canvas: HTMLCanvasElement, pointer: Pointer, opts: { st
       normal.push([-dy / l, dx / l]);
     }
     const half = (rb.width * S) / 2;
-    // The twist travels along the ribbon: where cos crosses zero the silk turns edge-on.
+    // The ribbon twists along its length: where cos crosses zero the silk turns edge-on.
     const twist = (u: number) => Math.cos(u * 4.2 - t * rb.speed * 1.6 + rb.phase) * 0.75 + 0.25 * Math.sin(u * 9 + t * 0.4);
     const head = centre[0];
     const tail = centre[N];
@@ -258,7 +224,7 @@ export function startSky(canvas: HTMLCanvasElement, pointer: Pointer, opts: { st
       ctx.stroke();
     }
 
-    // A sheen that runs along the ribbon.
+    // A sheen caught partway along the ribbon.
     const sheenU = (t * rb.speed * 0.12 + rb.phase * 0.1) % 1;
     const si = Math.round(sheenU * N);
     const sp = centre[si];
@@ -271,72 +237,64 @@ export function startSky(canvas: HTMLCanvasElement, pointer: Pointer, opts: { st
     ctx.fillRect(sp[0] - sr, sp[1] - sr, sr * 2, sr * 2);
   };
 
-  const draw = (now: number, dt: number) => {
-    const t = (now - start) / 1000;
-    const k = intro ? Math.min(1, (now - start) / intro) : 1;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
+  const draw = () => {
     ctx.globalCompositeOperation = 'lighter';
+    if (layer !== 'stars') {
+      for (const rb of layer === 'tl' ? RIBBONS.slice(0, 2) : RIBBONS.slice(2)) drawRibbon(rb, T, 1);
+      return;
+    }
+    const { stars, flakes } = seed();
 
-    const sx = pointer.x * 6;
-    const sy = pointer.y * 4;
     for (const s of stars) {
-      const tw = 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
-      const a = s.a * tw * k;
-      const x = s.x + sx;
-      const y = s.y + sy;
+      const tw = 0.55 + 0.45 * Math.sin(s.phase);
+      const a = s.a * tw;
       if (s.r > 1.05) {
         const d = s.r * 7;
         ctx.globalAlpha = a * 0.8;
-        ctx.drawImage(sprite, x - d / 2, y - d / 2, d, d);
+        ctx.drawImage(sprite, s.x - d / 2, s.y - d / 2, d, d);
         if (s.cross) {
           ctx.globalAlpha = a * 0.55;
           ctx.fillStyle = '#f4e9ff';
           const L = s.r * 6 * (0.7 + tw * 0.5);
-          ctx.fillRect(x - L, y - 0.35, L * 2, 0.7);
-          ctx.fillRect(x - 0.35, y - L, 0.7, L * 2);
+          ctx.fillRect(s.x - L, s.y - 0.35, L * 2, 0.7);
+          ctx.fillRect(s.x - 0.35, s.y - L, 0.7, L * 2);
         }
       } else {
         ctx.globalAlpha = a;
         ctx.fillStyle = '#efe6ff';
         ctx.beginPath();
-        ctx.arc(x, y, s.r, 0, Math.PI * 2);
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    for (const rb of RIBBONS) drawRibbon(rb, t, k);
-
     for (const fl of flakes) {
-      fl.y += fl.vy * dt;
-      if (fl.y > h + 10) {
-        fl.y = -10;
-        fl.x = Math.random() * w;
-      }
-      const x = fl.x + Math.sin(t * 0.5 + fl.phase) * fl.drift + pointer.x * 10;
       const d = fl.r * 6;
-      ctx.globalAlpha = fl.a * k;
-      ctx.drawImage(sprite, x - d / 2, fl.y + pointer.y * 6 - d / 2, d, d);
+      ctx.globalAlpha = fl.a;
+      ctx.drawImage(sprite, fl.x - d / 2, fl.y - d / 2, d, d);
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   };
 
-  let last = performance.now();
-  const loop = (now: number) => {
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    draw(now, dt);
-    raf = requestAnimationFrame(loop);
+  const resize = () => {
+    // The ribbons are soft: a lighter bitmap is enough for them.
+    const dpr = Math.min(window.devicePixelRatio || 1, layer === 'stars' ? 2 : 1.5);
+    // Geometry is in sky coordinates, whatever part of the sky this canvas covers.
+    const sky = canvas.parentElement!;
+    const nw = sky.clientWidth;
+    const nh = sky.clientHeight;
+    if (nw === w && nh === h) return;
+    w = nw;
+    h = nh;
+    canvas.width = Math.round(canvas.clientWidth * dpr);
+    canvas.height = Math.round(canvas.clientHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, -canvas.offsetLeft * dpr, -canvas.offsetTop * dpr);
+    draw();
   };
 
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
   resize();
-  if (!opts.still) raf = requestAnimationFrame(loop);
-
-  return () => {
-    cancelAnimationFrame(raf);
-    ro.disconnect();
-  };
+  return () => ro.disconnect();
 }

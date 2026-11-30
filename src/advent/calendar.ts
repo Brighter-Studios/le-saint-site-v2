@@ -25,7 +25,7 @@ export interface Calendar {
 export const WING_LABEL: Record<Wing, string> = {
   studios: 'Studios',
   build: 'Build',
-  independant: 'Indépendant',
+  independant: 'Independent',
 };
 
 /** Used before the API answers (or when it is down): every day locked, at Paris midnight. */
@@ -43,10 +43,10 @@ export function fallbackCalendar(year = 2026): Calendar {
   };
 }
 
-const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
+const dateFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
 export const dayDate = (d: CalendarDay) => {
   const s = dateFmt.format(new Date(d.unlockAt));
-  return s.startsWith('1 ') ? `1er ${s.slice(2)}` : s;
+  return s;
 };
 
 export function splitDuration(ms: number) {
@@ -56,8 +56,8 @@ export function splitDuration(ms: number) {
 
 export function humanWait(ms: number): string {
   const { d, h, m } = splitDuration(ms);
-  if (d > 0) return h > 0 ? `dans ${d} j ${h} h` : `dans ${d} j`;
-  if (h > 0) return `dans ${h} h ${String(m).padStart(2, '0')}`;
-  if (m > 0) return `dans ${m} min`;
-  return 'dans un instant';
+  if (d > 0) return h > 0 ? `in ${d}d ${h}h` : `in ${d}d`;
+  if (h > 0) return `in ${h}h ${String(m).padStart(2, '0')}m`;
+  if (m > 0) return `in ${m} min`;
+  return 'in a moment';
 }
