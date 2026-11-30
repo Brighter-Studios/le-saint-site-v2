@@ -4,6 +4,7 @@ import { type CalendarDay, dayDate, WING_LABEL } from '../advent/calendar';
 import { loadDay } from '../advent/loadDay';
 import type { DayProps } from '../kit/api';
 import { Sparkle } from './Sparkle';
+import { TileFace } from './Tile';
 
 type Load = { status: 'loading' } | { status: 'ready'; Day: ComponentType<DayProps> } | { status: 'error' } | { status: 'empty' };
 
@@ -146,20 +147,16 @@ export function Panel({ day, prev, next, burst, onClose, onGo }: Props) {
         <motion.div className="bv-panel__inner" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.2, delay: reduce ? 0 : 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
           <header className="bv-panel__head">
             <div className="bv-panel__sky" aria-hidden="true" />
-            <motion.div className="bv-panel__mark" aria-hidden="true" {...stagger(0)}>
-              <svg className="bv-panel__orbit" viewBox="0 0 200 100">
-                <ellipse cx="100" cy="52" rx="94" ry="26" transform="rotate(-12 100 52)" pathLength={1} />
-              </svg>
-              <span className="bv-panel__num">{big ? '25' : String(day.n).padStart(2, '0')}</span>
-              <Sparkle size={44} className="bv-panel__mark-star" flare />
+            <motion.div className="bv-panel__door" {...stagger(0)}>
+              <TileFace day={day} />
             </motion.div>
             <div className="bv-panel__heading">
               <motion.p className="bv-panel__date" {...stagger(1)}>
-                {big ? 'December 25 · from Suiveurtag' : dayDate(day)}
+                <span>{big ? '25 December · from Suiveurtag' : dayDate(day)}</span>
                 {day.wing && <span className={`bv-panel__wing bv-panel__wing--${day.wing}`}>{WING_LABEL[day.wing]}</span>}
               </motion.p>
               <motion.h2 id="bv-panel-title" className="bv-panel__title" {...stagger(2)}>
-                {day.title ?? (big ? 'My gift' : `The gift for  ${dayDate(day)}`)}
+                {day.title ?? (big ? 'My gift' : 'Gift of the day')}
               </motion.h2>
               {day.tags && day.tags.length > 0 && (
                 <motion.ul className="bv-panel__tags" {...stagger(3)}>

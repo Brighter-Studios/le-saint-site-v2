@@ -89,12 +89,7 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
         onPointerMove={onMove}
       >
         <span className="bv-tile__glass" aria-hidden="true" />
-        {state === 'opened' && day.cover && (
-          <span className="bv-tile__cover" aria-hidden="true">
-            {/* A missing picture leaves the plain open door. */}
-            <img src={day.cover} alt="" decoding="async" draggable={false} onError={(e) => (e.currentTarget.hidden = true)} />
-          </span>
-        )}
+        {state === 'opened' && day.cover && <TileCover src={day.cover} />}
         <span className="bv-tile__aurora" aria-hidden="true" />
         <span className="bv-tile__sheen" aria-hidden="true" />
         {state === 'ready' && GIFT_DAYS.has(day.n) && <GiftWrap />}
@@ -127,3 +122,30 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
     </li>
   );
 });
+
+function TileCover({ src }: { src: string }) {
+  return (
+    <span className="bv-tile__cover" aria-hidden="true">
+      {/* A missing picture leaves the plain open door. */}
+      <img src={src} alt="" decoding="async" draggable={false} onError={(e) => (e.currentTarget.hidden = true)} />
+    </span>
+  );
+}
+
+/**
+ * The opened door exactly as the calendar shows it, without its button: same glass, cover, aurora, number and star.
+ * Day 25 has no door on the calendar, so it borrows the golden glass of the 24th.
+ */
+export function TileFace({ day, className }: { day: CalendarDay; className?: string }) {
+  const eve = day.n >= 24;
+  const cls = ['bv-tile', 'bv-tile--opened', eve && 'bv-tile--eve', eve && 'bv-tile--special', className].filter(Boolean).join(' ');
+  return (
+    <span className={cls} style={glowFor(day.n) as CSSProperties} aria-hidden="true">
+      <span className="bv-tile__glass" />
+      {day.cover && <TileCover src={day.cover} />}
+      <span className="bv-tile__aurora" />
+      <span className="bv-tile__num">{String(day.n).padStart(2, '0')}</span>
+      <Sparkle size={30} className="bv-tile__spark" />
+    </span>
+  );
+}
