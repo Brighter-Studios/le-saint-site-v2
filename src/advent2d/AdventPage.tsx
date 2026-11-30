@@ -4,7 +4,7 @@ import '@fontsource-variable/montserrat/wght.css';
 import './advent2d.css';
 import './buttons.css';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion, type Variants } from 'motion/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useMatch, useNavigate } from 'react-router';
 import { type CalendarDay, DAY_COUNT, dayDate, splitDuration } from '../advent/calendar';
 import { loadDay } from '../advent/loadDay';
@@ -179,7 +179,7 @@ function useSectionNav(opts: {
 
 export default function AdventPage() {
   const { calendar, now, online, arrivals, nextLocked } = useCalendar();
-  const { opened, markOpened } = useOpened();
+  const { opened, markOpened, markMissed } = useOpened();
   const match = useMatch(`${BASE}/jour/:n`);
   const onChalet = !!useMatch(`${BASE}/chalet`);
   const navigate = useNavigate();
@@ -209,6 +209,12 @@ export default function AdventPage() {
       document.documentElement.classList.remove('bv-root');
     };
   }, []);
+
+  // Only the server says what is unlocked. A layout effect, so missed doors never flash as ready.
+  const latest = days.reduce((max, d) => (d.unlocked ? Math.max(max, d.n) : max), 0);
+  useLayoutEffect(() => {
+    if (online === true) markMissed(latest);
+  }, [online, latest, markMissed]);
 
   // A deep link to a day that is not open yet goes back to the calendar with a message.
   useEffect(() => {

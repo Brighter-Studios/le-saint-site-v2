@@ -75,10 +75,32 @@ export function useCalendar() {
 
 const KEY = 'bb-advent-2026-opened';
 
+/** How many of the latest unlocked days can still be waiting to be opened; older ones count as opened. */
+const PENDING_FIRST_VISIT = 2; // today and the day before
+const PENDING_RETURNING = 3;
+
+function readStored(): string | null {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+function store(opened: number[]) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(opened));
+  } catch {
+    /* private mode: the session still remembers */
+  }
+}
+
 export function useOpened() {
+  // Nothing stored means this browser has never loaded the calendar.
+  const firstVisit = useRef(readStored() === null);
   const [opened, setOpened] = useState<number[]>(() => {
     try {
-      const v = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+      const v = JSON.parse(readStored() ?? '[]');
       return Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : [];
     } catch {
       return [];
@@ -88,13 +110,20 @@ export function useOpened() {
     setOpened((prev) => {
       if (prev.includes(n)) return prev;
       const next = [...prev, n];
-      try {
-        localStorage.setItem(KEY, JSON.stringify(next));
-      } catch {
-        /* private mode: the session still remembers */
-      }
+      store(next);
       return next;
     });
   }, []);
-  return { opened, markOpened };
+  /** `latest` is the newest unlocked day, 0 before the first one. Also records the visit. */
+  const markMissed = useCallback((latest: number) => {
+    const pending = firstVisit.current ? PENDING_FIRST_VISIT : PENDING_RETURNING;
+    firstVisit.current = false;
+    setOpened((prev) => {
+      const missed = Array.from({ length: Math.max(0, latest - pending) }, (_, i) => i + 1).filter((n) => !prev.includes(n));
+      const next = missed.length ? [...prev, ...missed] : prev;
+      store(next);
+      return next;
+    });
+  }, []);
+  return { opened, markOpened, markMissed };
 }
