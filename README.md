@@ -1,12 +1,10 @@
 # Le saint site v2
 
-Le nouveau site de Brighter Builds, sur [brighter-builds.com](https://brighter-builds.com). Pour l'instant il contient **Le Chalet**, le calendrier de l'avent 2026 : 24 cadeaux du 1er au 24 décembre, plus un 25e le jour de Noël, chacun ouvert à minuit heure de Paris.
-
-Les ailes Studios, Build et Indépendant arriveront plus tard.
+Le nouveau site de Brighter Builds, sur [brighter-builds.com](https://brighter-builds.com). Le site est une seule page : **Advent 2026**, le calendrier de l'avent aux couleurs de Brighter : 24 cadeaux du 1er au 24 décembre, plus un 25e le jour de Noël, chacun ouvert à minuit heure de Paris.
 
 ## Le contenu des cadeaux n'est pas ici
 
-Chaque jour est un module React servi par l'API du calendrier, qui tourne uniquement sur le homelab et refuse tout contenu avant son heure. Ce dépôt contient seulement la pièce, les cadeaux et le kit de composants que les jours utilisent. Lire le code du site ne révèle rien.
+Chaque jour est un module React servi par l'API du calendrier, qui tourne uniquement sur le homelab et refuse tout contenu avant son heure. Ce dépôt contient seulement la page du calendrier et le kit de composants que les jours utilisent. Lire le code du site ne révèle rien.
 
 ## Développer
 
@@ -15,7 +13,7 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-Le serveur de dev redirige `/api` vers `127.0.0.1:8092`. Lance l'API en local (`npm run dev` dans son dépôt) pour voir les cadeaux s'ouvrir. Sans elle, le chalet s'affiche avec tous les cadeaux fermés.
+Le serveur de dev redirige `/api` vers `127.0.0.1:8092`. Lance l'API en local (`npm run dev` dans son dépôt) pour voir les cadeaux s'ouvrir. Sans elle, le calendrier s'affiche avec tous les cadeaux fermés.
 
 ## Le kit des jours
 
@@ -25,11 +23,11 @@ Le contrat se trouve dans `src/kit/api.d.ts`. Si tu le modifies, garde la liste 
 
 ## Arborescence
 
-- `src/advent/` : le calendrier (données, cadeaux, panneau du jour, compte à rebours)
-- `src/scene/` : la pièce (fenêtre et neige, cheminée, sapin, son du feu)
+- `src/advent2d/` : la page du calendrier 2D (ciel, portes, panneau du jour, étoile du 25), seule page du site
+- `src/advent/` : données du calendrier, API, SSE et chargement des jours
+- `src/scene/` : utilitaires partagés (étoile, aléatoire déterministe)
 - `src/kit/` : les blocs utilisés par les jours
-- `src/components/bits/` : composants [React Bits](https://reactbits.dev) (Counter, BlurText, ClickSpark, Magnet)
-- `src/layout/` : nav et footer
+- `src/components/bits/` : composants [React Bits](https://reactbits.dev) (Counter, ClickSpark)
 
 ## Mise en ligne
 
