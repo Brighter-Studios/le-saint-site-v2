@@ -71,7 +71,8 @@ a {
   color: inherit;
 }
 
-:focus-visible {
+/* :where keeps this at zero specificity, so a round button stays round when focused. */
+:where(:focus-visible) {
   outline: 2px solid var(--flame);
   outline-offset: 3px;
   border-radius: 6px;

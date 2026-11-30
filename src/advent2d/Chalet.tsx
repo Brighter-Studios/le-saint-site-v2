@@ -5,6 +5,7 @@ import Counter from '../components/bits/Counter';
 import chaletLg from './assets/chalet-placeholder.webp';
 import chaletSm from './assets/chalet-placeholder-sm.webp';
 import { CHALET_OPENS_AT, drawFrost, startSnow } from './chaletFx';
+import { SectionArrow } from './SectionArrow';
 import { Sparkle } from './Sparkle';
 
 const pad2 = { minDigits: 2, fontSize: '1em', fade: 0.25, intro: false } as const;
@@ -150,19 +151,14 @@ export const Chalet = forwardRef<HTMLElement, Props>(function Chalet({ active, s
         <div className="bv-chalet__rime" />
       </div>
 
-      <button type="button" className="bv-chalet__back" onClick={onBack}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 14.5 12 8.5l6 6" />
-        </svg>
-        <span>Calendar</span>
-      </button>
+      <SectionArrow to="calendar" onGo={onBack} />
 
       <div className="bv-chalet__aside">
         <h2 id="bv-chalet-title" className="bv-chalet__title">
           The Cabin
         </h2>
         <p className="bv-chalet__lede">
-          We're still stacking the wood and lighting the fire. The door opens on Saturday, December&nbsp;5, at midnight Paris time.
+          A familiar place. Coming soon
         </p>
 
         {open ? (

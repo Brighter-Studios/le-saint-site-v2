@@ -1,0 +1,130 @@
+/*
+ * The dunes' entrance: three waves surge up one after the other, swell past their height, slosh and settle,
+ * each racing a line of light along its crest. Resting styles are the end state.
+ */
+
+.bv-wave {
+  --at: 1.3s;
+}
+.bv-wave--mid {
+  --at: 1.6s;
+}
+.bv-wave--front {
+  --at: 1.9s;
+}
+/* Scaled from the bottom edge, never below 1 sideways, so no gap ever opens under or beside a wave. */
+.bv-wave__body {
+  transform-box: view-box;
+  transform-origin: 720px 320px;
+  animation: bv-wave-surge 2.4s linear var(--at) both;
+}
+.bv-wave--mid .bv-wave__body {
+  animation-name: bv-wave-surge-back;
+}
+
+/* Lands as the wave reaches its highest point. */
+.bv-wave__flare {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.35 2;
+  opacity: 0;
+  animation: bv-wave-flare 1.5s var(--ease-in-out) calc(var(--at) + 0.7s) both;
+}
+.bv-wave--mid .bv-wave__flare {
+  animation-name: bv-wave-flare-back;
+}
+
+.bv-hills__horizon {
+  animation: bv-wave-horizon 2.8s var(--ease-out) 1.5s both;
+}
+.bv-hills__dust {
+  animation: bv-fade 1.6s var(--ease-out) 3.2s both;
+}
+
+@keyframes bv-wave-surge {
+  0% {
+    transform: translate(-190px, 340px) scale(1.4, 1.1);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.35, 1);
+  }
+  38% {
+    transform: translate(45px, 0) scale(1.1, 1.15);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  60% {
+    transform: translate(-22px, 0) scale(1.05, 0.9);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  80% {
+    transform: translate(8px, 0) scale(1.02, 1.04);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+}
+/* The middle wave rolls in from the other side. */
+@keyframes bv-wave-surge-back {
+  0% {
+    transform: translate(190px, 340px) scale(1.4, 1.1);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.35, 1);
+  }
+  38% {
+    transform: translate(-45px, 0) scale(1.1, 1.15);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  60% {
+    transform: translate(22px, 0) scale(1.05, 0.9);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  80% {
+    transform: translate(-8px, 0) scale(1.02, 1.04);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+}
+@keyframes bv-wave-flare {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 0.35;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -1;
+  }
+}
+@keyframes bv-wave-flare-back {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: -1;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0.35;
+  }
+}
+@keyframes bv-wave-horizon {
+  0% {
+    opacity: 0;
+    scale: 0.3 0.4;
+  }
+  45% {
+    opacity: 1;
+    scale: 1.05 1.1;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}

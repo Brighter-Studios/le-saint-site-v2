@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { type CSSProperties, type PointerEvent, memo, useEffect, useState } from 'react';
+import { type CSSProperties, type PointerEvent, memo, useState } from 'react';
 import { type CalendarDay, dayDate, humanWait } from '../advent/calendar';
 import { rng } from '../scene/rand';
 import { Sparkle } from './Sparkle';
@@ -34,16 +34,10 @@ function glowFor(n: number) {
 }
 
 export const Tile = memo(function Tile({ day, state, now, order, isNext, opening, panelOpen, arrived, onActivate }: Props) {
-  const [nudge, setNudge] = useState(0);
+  const [refused, setRefused] = useState(false);
   const wait = Date.parse(day.unlockAt) - now;
   const eve = day.n === 24;
   const special = state === 'ready' || eve;
-
-  useEffect(() => {
-    if (!nudge) return;
-    const t = setTimeout(() => setNudge(0), 2600);
-    return () => clearTimeout(t);
-  }, [nudge]);
 
   const label =
     state === 'locked'
@@ -56,14 +50,7 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
 
   const onClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (state === 'locked') {
-      setNudge((k) => k + 1);
-      // Web Animations instead of a remount, so keyboard focus stays on the door.
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        e.currentTarget.animate(
-          [0, -7, 6, -4, 2, 0].map((x) => ({ transform: `translateX(${x}px)` })),
-          { duration: 460, easing: 'ease-out', composite: 'add' },
-        );
-      }
+      setRefused(true);
       return;
     }
     onActivate(day, e.currentTarget.getBoundingClientRect());
@@ -84,6 +71,7 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
     isNext && 'is-next',
     opening && 'is-opening',
     arrived && 'is-arriving',
+    refused && 'is-refused',
   ]
     .filter(Boolean)
     .join(' ');
@@ -94,14 +82,13 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
         type="button"
         className={cls}
         aria-label={label}
-        aria-describedby={nudge ? `bv-nudge-${day.n}` : undefined}
         onClick={onClick}
         onPointerMove={onMove}
       >
         <span className="bv-tile__glass" aria-hidden="true" />
         <span className="bv-tile__aurora" aria-hidden="true" />
         <span className="bv-tile__sheen" aria-hidden="true" />
-        {special && (
+        {special && !eve && (
           <>
             <svg className="bv-tile__orbit" viewBox="0 0 200 100" aria-hidden="true">
               <ellipse cx="100" cy="52" rx="92" ry="22" transform="rotate(-12 100 52)" pathLength={1} />
@@ -130,11 +117,10 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
         <Sparkle size={30} className="bv-tile__spark" />
         {arrived && <span className="bv-tile__comet" aria-hidden="true" />}
         <span className="bv-tile__flash" aria-hidden="true" />
+        {refused && <span className="bv-tile__refuse" aria-hidden="true" onAnimationEnd={() => setRefused(false)} />}
         {!panelOpen && <motion.span layoutId={`bv-gift-${day.n}`} className="bv-tile__portal" style={{ borderRadius: 14 }} aria-hidden="true" />}
       </button>
-      <span className={`bv-hint${nudge ? ' is-forced' : ''}`} id={`bv-nudge-${day.n}`} role={nudge ? 'status' : undefined}>
-        {nudge ? `Please wait, it opens ${humanWait(wait)}` : hint}
-      </span>
+      <span className="bv-hint">{hint}</span>
     </li>
   );
 });

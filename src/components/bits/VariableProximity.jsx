@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import '@fontsource-variable/roboto-flex/full.css';
 import './VariableProximity.css';
 
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;

@@ -1,13 +1,12 @@
 import { forwardRef } from 'react';
 import { splitDuration } from '../advent/calendar';
-import house from './assets/house-3d.webp';
+import gift from './assets/gift-box.webp';
 import { CHALET_OPENS_AT } from './chaletFx';
 
 const p2 = (n: number) => String(n).padStart(2, '0');
 
 /**
- * A small house in the corner of the calendar, with the chalet's countdown above it.
- * Icon: "House" from Microsoft Fluent Emoji 3D (MIT licence, github.com/microsoft/fluentui-emoji).
+ * A small gift box in the corner of the calendar, with the chalet's countdown above it.
  */
 export const ChaletSign = forwardRef<HTMLButtonElement, { now: number; onGo: () => void }>(function ChaletSign({ now, onGo }, ref) {
   const left = CHALET_OPENS_AT - now;
@@ -34,7 +33,7 @@ export const ChaletSign = forwardRef<HTMLButtonElement, { now: number; onGo: () 
           </>
         )}
       </span>
-      <img className="bv-house__img" src={house} alt="" width={256} height={256} draggable={false} />
+      <img className="bv-house__img" src={gift} alt="" width={256} height={256} draggable={false} />
     </button>
   );
 });

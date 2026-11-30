@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import StaggeredMenu, { type StaggeredMenuItem } from '../components/bits/StaggeredMenu';
 import { Sparkle } from './Sparkle';
@@ -14,13 +14,18 @@ type Section = 'calendar' | 'chalet';
 interface Props {
   section: Section;
   reduce: boolean;
+  /** Animations are switched off: the mark shows its finished state. */
+  still: boolean;
   onOpenChange(open: boolean): void;
 }
 
-/** The section's mark, as in the page title but still: Brighter over "Advent", ringed, with its star. */
-function AdventMark() {
+/**
+ * The section's mark: Brighter over "Advent", ringed, with its star. A shooting star brings the star in, quietly.
+ * Remounting it replays the entrance.
+ */
+function AdventMark({ still }: { still: boolean }) {
   return (
-    <div className="bv-menu__mark" role="img" aria-label="Brighter Advent 2026">
+    <div className={`bv-menu__mark${still ? ' is-still' : ''}`} role="img" aria-label="Brighter Advent 2026">
       <span className="bv-menu__brand">
         Brighter Builds<sup>®</sup>
       </span>
@@ -33,11 +38,21 @@ function AdventMark() {
               <stop offset="1" stopColor="#ffe6f7" />
             </linearGradient>
           </defs>
-          <ellipse cx="320" cy="128" rx="290" ry="70" transform="rotate(-9 320 128)" stroke="url(#bv-menu-orbit)" />
+          <ellipse cx="320" cy="128" rx="290" ry="70" transform="rotate(-9 320 128)" stroke="url(#bv-menu-orbit)" pathLength={1} />
         </svg>
-        <span className="bv-menu__word">Advent</span>
-        <span className="bv-menu__star">
-          <Sparkle size={34} pinch={0.085} />
+        <span className="bv-menu__word">
+          {[...'Advent'].map((ch, i) => (
+            <span key={i} className="bv-menu__letter" style={{ '--i': i } as CSSProperties}>
+              {ch}
+            </span>
+          ))}
+        </span>
+        {/* The same box as the orbit, so the star stays on the ring. */}
+        <span className="bv-menu__starbox">
+          <span className="bv-menu__star">
+            <i className="bv-menu__meteor" />
+            <Sparkle size={34} pinch={0.085} />
+          </span>
         </span>
       </span>
       <span className="bv-menu__year">2026</span>
@@ -46,8 +61,9 @@ function AdventMark() {
 }
 
 /** The advent section's menu: the section's mark on top, its rooms, and the way out at the bottom. */
-export function AdventMenu({ section, reduce, onOpenChange }: Props) {
+export function AdventMenu({ section, reduce, still, onOpenChange }: Props) {
   const navigate = useNavigate();
+  const [openings, setOpenings] = useState(0);
   // Unmounted while open (a gift panel took over): the page must not stay locked as if the menu were still up.
   useEffect(() => () => onOpenChange(false), [onOpenChange]);
 
@@ -72,13 +88,16 @@ export function AdventMenu({ section, reduce, onOpenChange }: Props) {
       menuButtonColor="#f7efff"
       openMenuButtonColor="#f7efff"
       reducedMotion={reduce}
-      onMenuOpen={() => onOpenChange(true)}
+      onMenuOpen={() => {
+        setOpenings((n) => n + 1);
+        onOpenChange(true);
+      }}
       onMenuClose={() => onOpenChange(false)}
       onItemClick={(item, e) => {
         e.preventDefault();
         navigate(item.link);
       }}
-      panelHeader={<AdventMark />}
+      panelHeader={<AdventMark key={openings} still={still} />}
       footer={
         // Leaves the section with a full page load, unlike the rooms above.
         <a className="bv-menu__exit" href={MAIN_SITE_URL} aria-label="Leave Advent and go back to the Brighter main site">

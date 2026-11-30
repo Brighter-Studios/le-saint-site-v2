@@ -1,0 +1,110 @@
+/*
+ * One skin for every button of the advent page, cut from the same glass as the calendar doors:
+ * lit edge, clear violet body, pink and blue light pooling along the bottom.
+ * Layout and motion stay with each component; only edge, corners, background and glow live here.
+ * `.bv-root .bv-page` outranks the component rules whatever order the files load in.
+ */
+
+.bv-root .bv-page
+  :is(
+    .bv-motion,
+    .bv-about-btn,
+    .bv-menu .sm-toggle,
+    .bv-menu__exit,
+    .bv-house__clock,
+    .bv-panel__close,
+    .bv-panel__nav button,
+    .bv-panel__retry,
+    .bv-about__close,
+    .bv-about__next,
+    .kit-gift__reveal,
+    .kit-code__bar button,
+    .kit-gift__secret button
+  ) {
+  --glow-a: rgb(255 143 208 / 0.42);
+  --glow-b: rgb(143 176 255 / 0.36);
+  --edge: #ff9ee6;
+  --rim: rgb(238 228 255 / 0.44);
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  color: #fcf3f9;
+  background:
+    linear-gradient(90deg, transparent, var(--edge), transparent) 50% 100% / 72% 1px no-repeat,
+    radial-gradient(65% 85% at 28% 118%, var(--glow-a), transparent 72%),
+    radial-gradient(55% 75% at 82% 118%, var(--glow-b), transparent 72%),
+    linear-gradient(166deg, rgb(255 255 255 / 0.17), rgb(214 196 255 / 0.075) 38%, rgb(150 120 255 / 0.05) 70%, rgb(255 255 255 / 0.09)),
+    rgb(92 72 168 / 0.3);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.38),
+    inset 0 -14px 22px -18px rgb(255 255 255 / 0.4),
+    0 12px 26px -14px rgb(10 5 36 / 0.7),
+    0 0 22px -8px rgb(196 160 255 / 0.5);
+  text-shadow: 0 0 12px rgb(255 206 240 / 0.45);
+}
+
+/* The main action of a pop-up looks like a door that is ready to open: brighter glass, warmer light. */
+.bv-root .bv-page :is(.bv-panel__retry, .bv-about__next, .kit-gift__reveal) {
+  --glow-a: rgb(255 158 214 / 0.75);
+  --glow-b: rgb(255 178 204 / 0.6);
+  --rim: rgb(255 238 250 / 0.85);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    inset 0 -20px 26px -15px rgb(255 178 204 / 0.85),
+    0 12px 26px -14px rgb(10 5 36 / 0.7),
+    0 0 30px -4px rgb(255 172 228 / 0.7);
+}
+
+/* The chalet countdown borrows the warm light of the 24th door. */
+.bv-root .bv-page .bv-house__clock {
+  --glow-a: rgb(255 170 140 / 0.5);
+  --glow-b: rgb(255 196 160 / 0.35);
+  --edge: #ffc9a8;
+  --rim: rgb(255 226 196 / 0.85);
+  color: #fff1e4;
+}
+
+/* Small buttons inside day content: corners to scale, no blur behind. */
+.bv-root .bv-page :is(.kit-code__bar button, .kit-gift__secret button) {
+  border-radius: 9px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The intro dialog is a solid surface: nothing behind its buttons to blur. */
+.bv-root .bv-page :is(.bv-about__close, .bv-about__next) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bv-root .bv-page
+    :is(
+      .bv-motion,
+      .bv-about-btn,
+      .bv-menu .sm-toggle,
+      .bv-menu__exit,
+      .bv-panel__close,
+      .bv-panel__nav button,
+      .bv-panel__retry,
+      .bv-about__close,
+      .bv-about__next,
+      .kit-gift__reveal,
+      .kit-code__bar button,
+      .kit-gift__secret button
+    ):hover,
+  .bv-root .bv-page .bv-house:hover .bv-house__clock {
+    --rim: rgb(255 244 252 / 0.85);
+    border-color: var(--rim);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      inset 0 -18px 26px -15px rgb(255 200 240 / 0.75),
+      0 14px 28px -14px rgb(10 5 36 / 0.75),
+      0 0 30px -6px rgb(214 170 255 / 0.8);
+  }
+  /* A turning rounded square reads as a glitch; the old round close button could spin. */
+  .bv-root .bv-page .bv-panel__close:hover {
+    rotate: none;
+  }
+}

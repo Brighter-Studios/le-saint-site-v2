@@ -1,0 +1,315 @@
+/*
+ * The title's star: a shooting star falls onto the ring, bursts, and settles into a dreaming light.
+ * Only transform, translate, rotate, scale and opacity move. Loops run under .bv-slide.is-moving.
+ */
+
+.bv-tstar {
+  --box: clamp(60px, 7.2vw, 112px);
+  /* The moment the meteor lands, just after the front half of the ring has closed. */
+  --hit: 3.45s;
+  --fall: 0.85s;
+  position: absolute;
+  z-index: 3;
+  /* On the ring itself: the point of the orbit's ellipse at -52deg, in % of the orbit's viewBox. */
+  left: 76.2%;
+  top: 19%;
+  width: var(--box);
+  height: var(--box);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.bv-tstar > span,
+.bv-tstar__body > span,
+.bv-tstar__star {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Resting star ---------- */
+
+.bv-tstar__body {
+  animation: bv-tstar-born 1.3s var(--ease-spring) var(--hit) both;
+}
+.bv-tstar__body > .bv-tstar__aura {
+  inset: -42%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgb(255 250 255 / 0.75) 0 3%, rgb(236 206 255 / 0.4) 12%, transparent 34%),
+    radial-gradient(circle at 38% 42%, rgb(150 214 255 / 0.3), transparent 46%),
+    radial-gradient(circle at 64% 58%, rgb(255 160 224 / 0.34), transparent 48%),
+    radial-gradient(circle, rgb(160 124 255 / 0.22), transparent 66%);
+}
+/* Long, hair-thin diagonal light, like a star seen through half-closed eyes. */
+.bv-tstar__rays::before,
+.bv-tstar__rays::after {
+  content: '';
+  position: absolute;
+  left: -22%;
+  right: -22%;
+  top: calc(50% - 0.5px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(214 232 255 / 0.65) 50%, transparent);
+  rotate: 45deg;
+}
+.bv-tstar__rays::after {
+  background: linear-gradient(90deg, transparent, rgb(255 208 240 / 0.65) 50%, transparent);
+  rotate: -45deg;
+}
+.bv-tstar__star {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bv-tstar__mote i {
+  position: absolute;
+  left: calc(50% - var(--s) / 2);
+  top: calc(50% - var(--s) / 2 - var(--box) * var(--r));
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 30%, rgb(226 196 255 / 0.65) 55%, transparent 72%);
+}
+.bv-tstar__mote {
+  rotate: calc(var(--r) * 640deg);
+}
+/* ---------- Arrival: invisible at rest ---------- */
+
+.bv-tstar > .bv-tstar__meteor,
+.bv-tstar > .bv-tstar__flash,
+.bv-tstar > .bv-tstar__wave,
+.bv-tstar > .bv-tstar__ripple,
+.bv-tstar > .bv-tstar__spark {
+  opacity: 0;
+}
+/* The meteor's box is centred on the target and turned to its heading: it falls along its own x axis. */
+.bv-tstar__meteor {
+  rotate: 163deg;
+}
+.bv-tstar__meteor i {
+  position: absolute;
+  right: calc(50% - 5px);
+  top: calc(50% - 1.5px);
+  width: clamp(120px, 17vw, 260px);
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, rgb(160 140 255 / 0.35) 40%, rgb(255 190 236 / 0.85) 82%, #fff);
+  transform-origin: 100% 50%;
+}
+.bv-tstar__meteor i::after {
+  content: '';
+  position: absolute;
+  right: -8px;
+  top: -8.5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 22%, rgb(255 200 240 / 0.8) 40%, transparent 70%);
+}
+.bv-tstar__meteor {
+  animation: bv-tstar-fall var(--fall) cubic-bezier(0.35, 0.15, 0.75, 0.7) calc(var(--hit) - var(--fall)) both;
+}
+.bv-tstar > .bv-tstar__flash {
+  inset: -110%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 4%, rgb(255 220 248 / 0.75) 14%, rgb(180 150 255 / 0.28) 36%, transparent 66%);
+  animation: bv-tstar-flash 1.1s var(--ease-out) var(--hit) both;
+}
+/* The magic shockwave: an iridescent ring, hollow in the middle. */
+.bv-tstar > .bv-tstar__wave {
+  inset: -190%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    transparent 74%,
+    rgb(140 190 255 / 0.22) 85%,
+    rgb(255 232 252 / 0.95) 93%,
+    rgb(255 150 222 / 0.45) 96%,
+    transparent 100%
+  );
+  animation: bv-tstar-wave 1.5s var(--ease-out) var(--hit) both;
+}
+.bv-tstar > .bv-tstar__wave--late {
+  inset: -120%;
+  animation-duration: 1.7s;
+  animation-delay: calc(var(--hit) + 0.18s);
+}
+/* A second wave lying flat in the plane of the ring. */
+.bv-tstar > .bv-tstar__ripple {
+  inset: -230%;
+  border: 1.5px solid rgb(236 214 255 / 0.9);
+  border-radius: 50%;
+  box-shadow:
+    0 0 18px rgb(200 160 255 / 0.7),
+    inset 0 0 18px rgb(255 170 230 / 0.55);
+  animation: bv-tstar-ripple 1.8s var(--ease-out) calc(var(--hit) + 0.06s) both;
+}
+.bv-tstar__spark {
+  rotate: var(--a);
+  animation: bv-tstar-show 1.4s linear var(--hit) both;
+}
+.bv-tstar__spark i {
+  position: absolute;
+  left: calc(50% - var(--s) / 2);
+  top: calc(50% - var(--s) / 2);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px 2px rgb(255 178 232 / 0.85);
+  animation: bv-tstar-spark 1.4s var(--ease-out) var(--hit) both;
+}
+/* ---------- Dreaming ---------- */
+
+.bv-slide.is-moving .bv-tstar__star {
+  animation: bv-tstar-breathe 6s ease-in-out infinite;
+}
+.bv-slide.is-moving .bv-tstar__aura {
+  animation: bv-tstar-dream 9s ease-in-out infinite;
+}
+.bv-slide.is-moving .bv-tstar__rays {
+  animation: bv-tstar-rays 14s ease-in-out infinite;
+}
+.bv-slide.is-moving .bv-tstar__mote {
+  animation: bv-tstar-orbit var(--p) linear var(--d) infinite;
+}
+
+@media (max-width: 600px) {
+  .bv-tstar {
+    --box: 48px;
+  }
+}
+
+@keyframes bv-tstar-fall {
+  0% {
+    opacity: 0;
+    transform: translateX(-44vmin);
+  }
+  18% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+@keyframes bv-tstar-born {
+  0% {
+    opacity: 0;
+    scale: 0;
+    rotate: -135deg;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+@keyframes bv-tstar-flash {
+  0% {
+    opacity: 0;
+    scale: 0.15;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.15;
+  }
+}
+@keyframes bv-tstar-wave {
+  0% {
+    opacity: 0;
+    scale: 0.05;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+@keyframes bv-tstar-ripple {
+  0% {
+    opacity: 0;
+    transform: rotate(-9deg) scale(0.05, 0.012);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-9deg) scale(1, 0.26);
+  }
+}
+@keyframes bv-tstar-show {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  55% {
+    opacity: 1;
+  }
+}
+@keyframes bv-tstar-spark {
+  from {
+    transform: translateY(0) scale(1.2);
+  }
+  to {
+    transform: translateY(calc(var(--box) * var(--r) * -1.5)) scale(0.2);
+  }
+}
+@keyframes bv-tstar-breathe {
+  0%,
+  100% {
+    scale: 0.93;
+    rotate: -5deg;
+  }
+  50% {
+    scale: 1.05;
+    rotate: 5deg;
+  }
+}
+@keyframes bv-tstar-dream {
+  0%,
+  100% {
+    opacity: 0.7;
+    scale: 0.9;
+    rotate: 0deg;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.1;
+    rotate: 40deg;
+  }
+}
+@keyframes bv-tstar-rays {
+  0%,
+  100% {
+    opacity: 0.35;
+    rotate: -9deg;
+    scale: 0.85;
+  }
+  50% {
+    opacity: 1;
+    rotate: 9deg;
+    scale: 1.08;
+  }
+}
+/* Starts from each mote's resting angle, so switching motion on never makes it jump. */
+@keyframes bv-tstar-orbit {
+  from {
+    rotate: calc(var(--r) * 640deg);
+  }
+  to {
+    rotate: calc(var(--r) * 640deg + 360deg);
+  }
+}

@@ -1,5 +1,5 @@
 import { type CSSProperties, memo } from 'react';
-import { Sparkle } from './Sparkle';
+import { TitleStar } from './TitleStar';
 
 const WORD = 'Advent';
 // One ellipse split at its left and right ends: the top arc passes behind the word, the bottom arc in front.
@@ -53,8 +53,9 @@ export const Title = memo(function Title() {
             ))}
           </span>
           <Orbit d={BOTTOM_ARC} layer="front" />
-          <span className="bv-title__star">
-            <Sparkle size={96} pinch={0.085} flare />
+          {/* The same box as the orbits, so the star stays on the ring at every size. */}
+          <span className="bv-orbit bv-orbit--star">
+            <TitleStar />
           </span>
         </span>
       </h1>

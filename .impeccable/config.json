@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "createdAt": "2026-11-30T17:53:03.628Z",
+        "reason": "Decorative pop animations intentionally use a spring curve for the playful advent calendar entrance."
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "var(--ease-spring)",
+        "createdAt": "2026-11-30T17:53:07.197Z",
+        "reason": "Decorative star and tile pop animations intentionally use a spring curve for the playful advent calendar entrance."
+      }
+    ]
+  }
+}

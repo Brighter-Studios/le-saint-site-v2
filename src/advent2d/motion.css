@@ -6,11 +6,8 @@
 
 /* ---------- Button ---------- */
 
+/* Placed by .bv-tools (about.css), beside the "What is this?" button. */
 .bv-motion {
-  position: absolute;
-  z-index: 6;
-  top: calc(var(--fi) + 14px);
-  right: calc(var(--fi) + 44px);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -55,8 +52,6 @@
 }
 @media (max-width: 600px) {
   .bv-motion {
-    top: calc(var(--fi) + 6px);
-    right: calc(var(--fi) + 6px);
     padding-left: 10px;
   }
   .bv-motion__label {
@@ -70,22 +65,12 @@
 
 /* ---------- Ribbons, snow, stars ---------- */
 
+/* Full-screen: the ribbons sway, twist and glow past any smaller box, which would cut them off. */
 .bv-ribbons {
   position: absolute;
-}
-.bv-ribbons--tl {
-  left: 0;
-  top: 0;
-  width: 52%;
-  height: 80%;
-  transform-origin: 0 0;
-}
-.bv-ribbons--br {
-  left: 36%;
-  top: 18%;
-  width: 64%;
-  height: 82%;
-  transform-origin: 100% 100%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .bv-weather {
   position: fixed;
@@ -105,6 +90,26 @@
 .bv-flake {
   top: -12px;
 }
+.bv-mote {
+  position: absolute;
+  bottom: 6%;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgb(255 196 236 / 0.7) 45%, transparent);
+  opacity: 0;
+}
+/* A thin bright streak; its head is the right end, and rotate points it along its fall. */
+.bv-shooter {
+  position: absolute;
+  width: clamp(90px, 12vmin, 160px);
+  height: 2px;
+  border-radius: 1px;
+  transform-origin: 100% 50%;
+  background: linear-gradient(to right, transparent, rgb(214 190 255 / 0.5) 60%, #fff);
+  filter: drop-shadow(0 0 4px rgb(255 200 245 / 0.9));
+  opacity: 0;
+}
 /* With motion off, the painted sky already has its own still snow and stars. */
 .bv-slide:not(.is-moving) .bv-weather {
   display: none;
@@ -119,11 +124,23 @@
 }
 
 .bv-slide.is-moving {
-  .bv-ribbons--tl {
-    animation: bvm-silk-tl 13s ease-in-out infinite alternate;
+  /* The ribbons themselves are redrawn every frame (sky.ts); CSS only handles the small elements. */
+  .bv-arc__rim {
+    animation: bvm-arc-glide 14s ease-in-out infinite alternate;
   }
-  .bv-ribbons--br {
-    animation: bvm-silk-br 16s ease-in-out infinite alternate;
+  .bv-arc__flare {
+    animation: bvm-pulse 5s ease-in-out infinite;
+  }
+  .bv-mote {
+    animation-name: bvm-rise;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  .bv-shooter {
+    animation-name: bvm-shoot;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-fill-mode: both;
   }
   .bv-flake {
     animation-name: bvm-fall;
@@ -142,20 +159,6 @@
     transform-origin: 0 0;
     animation: bvm-sway 10s ease-in-out -4s infinite alternate-reverse;
   }
-  /* Entrance first, then the endless twinkle. */
-  .bv-sparkles__item {
-    animation:
-      bv-pop 1.2s var(--ease-spring) 1.8s both,
-      bvm-twinkle 5s ease-in-out 3s infinite;
-  }
-  .bv-sparkles__item:nth-child(even) {
-    animation-delay: 1.8s, 4.9s;
-  }
-  .bv-frame__star {
-    animation:
-      bv-pop 1s var(--ease-spring) 2.4s both,
-      bvm-twinkle 6s ease-in-out 3.4s infinite;
-  }
   .bv-tile__spark {
     animation: bv-pop 0.9s var(--ease-spring) calc(1.75s + var(--o) * 70ms) both;
   }
@@ -164,9 +167,6 @@
     animation:
       bv-pop 0.9s var(--ease-spring) calc(1.75s + var(--o) * 70ms) both,
       bvm-twinkle 4.6s ease-in-out calc(2.8s + var(--o) * 0.41s) infinite;
-  }
-  .bv-title__star svg {
-    animation: bvm-pulse 4.5s ease-in-out infinite;
   }
   .bv-tile--ready::before {
     content: '';
@@ -178,18 +178,6 @@
     pointer-events: none;
     animation: bvm-glow 3s ease-in-out infinite;
   }
-  .bv-star__halo {
-    animation: bvm-pulse 5s ease-in-out infinite;
-  }
-  .bv-star__flare {
-    animation: bvm-flare 6s ease-in-out infinite;
-  }
-  .bv-star__rays {
-    animation: bvm-spin 40s linear infinite;
-  }
-  .bv-star--ready .bv-star__shape {
-    animation: bvm-beat 2.6s ease-in-out infinite;
-  }
 }
 
 /* Nothing moves behind the day panel or off screen. */
@@ -199,14 +187,49 @@
   animation-play-state: paused !important;
 }
 
-@keyframes bvm-silk-tl {
-  to {
-    transform: translate(-1.5%, -1%) scale(1.09, 0.95);
+/* Dust drifting up off the dunes, fading out as it climbs. */
+@keyframes bvm-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), -62vh);
   }
 }
-@keyframes bvm-silk-br {
+/* A shooting star crosses in the first 7% of its cycle, then waits unseen. `transform` runs after `rotate`, so
+   translateX moves it along its own heading. */
+@keyframes bvm-shoot {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+    scale: 0.2 1;
+  }
+  1.5% {
+    opacity: 1;
+    scale: 1 1;
+  }
+  7%,
+  100% {
+    opacity: 0;
+    transform: translateX(42vmin);
+    scale: 0.6 1;
+  }
+}
+/* The rim light slides back and forth along the sphere's edge. */
+@keyframes bvm-arc-glide {
+  from {
+    rotate: -28deg;
+  }
   to {
-    transform: scale(0.95, 1.09);
+    rotate: 26deg;
   }
 }
 @keyframes bvm-fall {
@@ -269,28 +292,6 @@
     opacity: 1;
   }
 }
-@keyframes bvm-flare {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scaleX(0.85);
-  }
-  50% {
-    opacity: 0.95;
-    transform: scaleX(1.05);
-  }
-}
-@keyframes bvm-spin {
-  to {
-    rotate: 360deg;
-  }
-}
-@keyframes bvm-beat {
-  50% {
-    scale: 1.16;
-  }
-}
-
 /* ---------- Section menu (StaggeredMenu, left) ---------- */
 
 .bv-menu.staggered-menu-wrapper {
@@ -434,7 +435,8 @@
   color: #fcedf3;
   filter: drop-shadow(0 0 16px rgb(255 186 232 / 0.35));
 }
-.bv-menu__orbit {
+.bv-menu__orbit,
+.bv-menu__starbox {
   position: absolute;
   left: 50%;
   top: 56%;
@@ -443,20 +445,78 @@
   translate: -50% -50%;
   overflow: visible;
   pointer-events: none;
+}
+.bv-menu__orbit {
   fill: none;
   stroke-width: 3;
 }
 .bv-menu__star {
   position: absolute;
-  left: 86%;
-  top: 14%;
+  left: 76.2%;
+  top: 19%;
   translate: -50% -50%;
 }
 .bv-menu__star svg {
+  position: relative;
   display: block;
 }
 .bv-menu__year {
   margin-top: 4px;
+}
+/* Entrance: the words settle, the ring closes, a shooting star leaves the star on it. Rests are the end states. */
+.bv-menu__brand {
+  animation: bv-lift 1s var(--ease-out) 0.2s both;
+}
+.bv-menu__letter {
+  display: inline-block;
+  animation: bv-letter-in 1s var(--ease-out) calc(0.3s + var(--i) * 65ms) both;
+}
+.bv-menu__orbit ellipse {
+  stroke-dasharray: 1;
+  animation: bv-draw 1.2s var(--ease-in-out) 0.6s both;
+}
+.bv-menu__year {
+  animation: bv-lift 1s var(--ease-out) 0.8s both;
+}
+/* The meteor's right end sits on the star and is turned to its heading: it falls along its own x axis. */
+.bv-menu__meteor {
+  position: absolute;
+  right: 50%;
+  top: calc(50% - 1px);
+  width: 80px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, rgb(255 190 236 / 0.75) 75%, #fff);
+  transform-origin: 100% 50%;
+  rotate: 163deg;
+  opacity: 0;
+  animation: bvm-menu-fall 0.75s cubic-bezier(0.35, 0.15, 0.75, 0.7) 1.35s both;
+}
+.bv-menu__star svg {
+  animation:
+    bv-tstar-born 0.9s var(--ease-spring) 2s both,
+    bv-tstar-breathe 8s ease-in-out 2.9s infinite;
+}
+.bv-menu__mark.is-still *,
+.bv-menu__mark.is-still *::before,
+.bv-menu__mark.is-still *::after {
+  animation: none !important;
+}
+@keyframes bvm-menu-fall {
+  0% {
+    opacity: 0;
+    transform: translateX(-130px);
+  }
+  25% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
 }
 
 /* The way out: a lit card, not a room of the section. */

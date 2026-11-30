@@ -2,6 +2,7 @@ import '@fontsource-variable/playfair-display/wght-italic.css';
 import '@fontsource-variable/cormorant-garamond/wght.css';
 import '@fontsource-variable/montserrat/wght.css';
 import './advent2d.css';
+import './buttons.css';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion, type Variants } from 'motion/react';
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMatch, useNavigate } from 'react-router';
@@ -9,12 +10,14 @@ import { type CalendarDay, DAY_COUNT, dayDate, splitDuration } from '../advent/c
 import { useCalendar, useOpened } from '../advent/useCalendar';
 import ClickSpark, { type ClickSparkHandle } from '../components/bits/ClickSpark';
 import Counter from '../components/bits/Counter';
+import { About, AboutButton, useAbout } from './About';
 import { AdventMenu } from './AdventMenu';
 import { Chalet } from './Chalet';
 import { ChaletSign } from './ChaletSign';
-import { Frame, Frost, Hills, Sky, SkySparkles } from './Decor';
+import { Frame, Frost, Hills, Sky } from './Decor';
 import { MotionToggle, useMotionSetting, useSkipReplay, Weather } from './Motion';
 import { Panel } from './Panel';
+import { SectionArrow } from './SectionArrow';
 import { SparkleDefs } from './Sparkle';
 import { StarGift } from './StarGift';
 import { Tile, type TileState } from './Tile';
@@ -188,6 +191,7 @@ export default function AdventPage() {
   const [opening, setOpening] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const about = useAbout(!!match);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -265,7 +269,7 @@ export default function AdventPage() {
     },
     [navigate],
   );
-  useSectionNav({ onChalet, disabled: !!panelDay || opening !== null || menuOpen, scroller, go: goSection });
+  useSectionNav({ onChalet, disabled: !!panelDay || opening !== null || menuOpen || about.shown, scroller, go: goSection });
 
   // Focus follows the section, so keyboard users land in the part they now see.
   // Compared with the last section rather than a first-run flag, so StrictMode's double effects do not steal focus.
@@ -276,6 +280,8 @@ export default function AdventPage() {
     (onChalet ? chalet.current : sign.current)?.focus({ preventScroll: true });
   }, [onChalet]);
 
+  // The canvas and SVG animations stop with the CSS ones: motion off, a day panel on top, or the chalet in view.
+  const alive = motionOn && !panelDay && !onChalet;
   const calVariants = useMemo(() => CAL_VARIANTS(reduce), [reduce]);
   const chaletVariants = useMemo(() => CHALET_VARIANTS(reduce), [reduce]);
   const section = onChalet ? 'chalet' : 'calendar';
@@ -295,13 +301,15 @@ export default function AdventPage() {
           variants={calVariants}
           inert={onChalet}
         >
-          <Sky />
-          <SkySparkles />
+          <Sky moving={alive} />
           <Weather />
-          <Hills />
+          <Hills moving={alive} />
           <Frost />
           <Frame />
-          <MotionToggle on={motionOn} onToggle={toggleMotion} />
+          <div className="bv-tools">
+            <AboutButton onOpen={about.show} />
+            <MotionToggle on={motionOn} onToggle={toggleMotion} />
+          </div>
 
           <motion.div ref={scroller} className="bv-scroll">
             <main className="bv-main" id="contenu">
@@ -324,18 +332,11 @@ export default function AdventPage() {
               </ol>
               <Status next={nextLocked} now={now} open={unlocked.length} online={online} />
               {star && (
-                <StarGift
-                  day={star}
-                  state={stateOf(star)}
-                  now={minute}
-                  opening={opening === 25}
-                  panelOpen={panelDay?.n === 25}
-                  arrived={arrivals.includes(25)}
-                  onActivate={activate}
-                />
+                <StarGift state={stateOf(star)} />
               )}
             </main>
           </motion.div>
+          <SectionArrow to="chalet" onGo={() => goSection('chalet')} />
           <ChaletSign ref={sign} now={now} onGo={() => goSection('chalet')} />
         </motion.div>
 
@@ -349,7 +350,7 @@ export default function AdventPage() {
           onEnter={() => setNotice('The chalet is almost ready. Come back in a little while.')}
         />
 
-        {!panelDay && <AdventMenu section={section} reduce={reduce && !motionOn} onOpenChange={setMenuOpen} />}
+        {!panelDay && <AdventMenu section={section} reduce={reduce && !motionOn} still={!motionOn} onOpenChange={setMenuOpen} />}
 
         <div className="bv-toasts" aria-live="polite">
           {notice && <p className="bv-toast">{notice}</p>}
@@ -384,6 +385,8 @@ export default function AdventPage() {
             />
           )}
         </AnimatePresence>
+
+        <AnimatePresence onExitComplete={about.exited}>{about.open && !panelDay && <About key="about" onClose={about.hide} />}</AnimatePresence>
       </motion.div>
     </LayoutGroup>
   );

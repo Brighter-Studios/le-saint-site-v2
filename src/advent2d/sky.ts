@@ -1,8 +1,8 @@
 import { rng } from '../scene/rand';
 
 /**
- * The night sky: stars, snow dust and the silk aurora ribbons. Everything is painted once and only repainted on
- * resize; motion comes from CSS moving the finished canvases (see motion.css).
+ * The night sky: stars, snow dust and the silk aurora ribbons. The stars are painted once and only repainted on
+ * resize; while motion is on, the ribbons are redrawn every frame so they twist, sway and carry glitter.
  */
 interface Star {
   x: number;
@@ -43,8 +43,8 @@ const RIBBONS: Ribbon[] = [
       [0.14, 0.2],
       [0.34, -0.04],
     ],
-    width: 0.15,
-    strands: 34,
+    width: 0.19,
+    strands: 36,
     sway: 0.025,
     speed: 0.22,
     phase: 0,
@@ -82,21 +82,6 @@ const RIBBONS: Ribbon[] = [
     alpha: 0.9,
     colors: ['#ff9fd6', '#b58dff', '#7d9dff', '#e8e4ff'],
   },
-  {
-    pts: [
-      [0.78, 0.5],
-      [0.88, 0.44],
-      [0.96, 0.36],
-      [1.06, 0.4],
-    ],
-    width: 0.04,
-    strands: 10,
-    sway: 0.02,
-    speed: 0.25,
-    phase: 4,
-    alpha: 0.45,
-    colors: ['#f6a1dc', '#b693ff'],
-  },
 ];
 
 function cubic(p: [number, number][], t: number): [number, number] {
@@ -111,12 +96,12 @@ function cubic(p: [number, number][], t: number): [number, number] {
 /** The moment of the ribbons' motion that gets painted. */
 const T = 4;
 
-/** The stars sit on a still full-screen canvas; each ribbon corner has its own, so CSS can move it. */
+/** The stars sit on a still canvas; each ribbon corner has its own, so the stars are never repainted. */
 export type SkyLayer = 'stars' | 'tl' | 'br';
 
 export function startSky(canvas: HTMLCanvasElement, layer: SkyLayer) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) return () => {};
+  if (!ctx) return { setMoving() {}, stop() {} };
   let w = 0;
   let h = 0;
 
@@ -152,63 +137,101 @@ export function startSky(canvas: HTMLCanvasElement, layer: SkyLayer) {
     return { stars, flakes };
   };
 
-  const drawRibbon = (rb: Ribbon, t: number, k0: number) => {
+  // Glitter that drifts along each ribbon's silk.
+  const motes = RIBBONS.map((rb, i) => {
+    const r = rng(90 + i);
+    return Array.from({ length: Math.round(rb.strands * 1.6) }, () => ({
+      u: r(),
+      v: (r() * 2 - 1) * 0.9,
+      r: 0.6 + r() * 1.5,
+      phase: r() * Math.PI * 2,
+      rate: 0.01 + r() * 0.018,
+    }));
+  });
+
+  const N = 64;
+  /**
+   * How far each ribbon runs on past its two ends, as a share of the curve. The silk leaves the screen at a slant,
+   * so its square-cut end would otherwise swing back into view: the run-out keeps both ends well off screen.
+   */
+  const RUN = 0.3;
+  const centre: [number, number][] = Array.from({ length: N + 1 }, () => [0, 0]);
+  const normal: [number, number][] = Array.from({ length: N + 1 }, () => [0, 0]);
+
+  const drawRibbon = (rb: Ribbon, t: number, k0: number, ms: (typeof motes)[number]) => {
     const S = Math.min(w, h);
     // On portrait screens the ribbons sweep across the doors: keep them quieter there.
-    const k = k0 * (w < 700 ? 0.55 : 1);
+    const narrow = w < 700;
+    const k = k0 * (narrow ? 0.55 : 1);
     const pts = rb.pts.map(([x, y], i) => {
       const s = Math.sin(t * rb.speed + rb.phase + i * 1.7);
       const c = Math.cos(t * rb.speed * 0.8 + rb.phase + i * 2.3);
       return [(x + s * rb.sway) * w, (y + c * rb.sway) * h] as [number, number];
     });
-    const N = 48;
-    const centre: [number, number][] = [];
-    const normal: [number, number][] = [];
+    // Past either end, the curve carries straight on along its end tangent (a cubic's is 3 × the last leg).
+    const curve = (u: number): [number, number] => {
+      if (u < 0) return [pts[0][0] + 3 * (pts[1][0] - pts[0][0]) * u, pts[0][1] + 3 * (pts[1][1] - pts[0][1]) * u];
+      if (u > 1) {
+        const e = u - 1;
+        return [pts[3][0] + 3 * (pts[3][0] - pts[2][0]) * e, pts[3][1] + 3 * (pts[3][1] - pts[2][1]) * e];
+      }
+      return cubic(pts, u);
+    };
     for (let i = 0; i <= N; i++) {
-      const u = i / N;
-      const p = cubic(pts, u);
-      const q = cubic(pts, Math.min(1, u + 0.01));
-      const pp = cubic(pts, Math.max(0, u - 0.01));
+      const u = -RUN + ((1 + 2 * RUN) * i) / N;
+      const p = curve(u);
+      const q = curve(u + 0.01);
+      const pp = curve(u - 0.01);
       const dx = q[0] - pp[0];
       const dy = q[1] - pp[1];
       const l = Math.hypot(dx, dy) || 1;
-      centre.push(p);
-      normal.push([-dy / l, dx / l]);
+      centre[i] = p;
+      normal[i] = [-dy / l, dx / l];
     }
     const half = (rb.width * S) / 2;
     // The ribbon twists along its length: where cos crosses zero the silk turns edge-on.
     const twist = (u: number) => Math.cos(u * 4.2 - t * rb.speed * 1.6 + rb.phase) * 0.75 + 0.25 * Math.sin(u * 9 + t * 0.4);
+    const at = (u: number, v: number): [number, number] => {
+      const f = u * N;
+      const i = Math.min(N - 1, Math.floor(f));
+      const g = f - i;
+      const cx = centre[i][0] + (centre[i + 1][0] - centre[i][0]) * g;
+      const cy = centre[i][1] + (centre[i + 1][1] - centre[i][1]) * g;
+      const tw = twist(u) * half * v;
+      return [cx + normal[i][0] * tw, cy + normal[i][1] * tw];
+    };
     const head = centre[0];
     const tail = centre[N];
     const g = ctx.createLinearGradient(head[0], head[1], tail[0], tail[1]);
     rb.colors.forEach((c, i) => g.addColorStop(i / Math.max(1, rb.colors.length - 1), c));
 
-    // Soft body of the band.
-    ctx.globalAlpha = 0.17 * rb.alpha * k;
+    // Soft body of the band; wider, fainter passes stand in for a blur glow, which would cost too much per frame.
     ctx.fillStyle = g;
-    ctx.shadowColor = 'rgba(190,140,255,0.55)';
-    ctx.shadowBlur = 36;
-    ctx.beginPath();
-    for (let i = 0; i <= N; i++) {
-      const tw = twist(i / N) * half;
-      const x = centre[i][0] + normal[i][0] * tw;
-      const y = centre[i][1] + normal[i][1] * tw;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    for (const [spread, a] of [
+      [1.9, 0.045],
+      [1.35, 0.07],
+      [1, 0.15],
+    ]) {
+      ctx.globalAlpha = a * rb.alpha * k;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const [x, y] = at(i / N, spread);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      for (let i = N; i >= 0; i--) {
+        const [x, y] = at(i / N, -spread);
+        ctx.lineTo(x, y);
+      }
+      ctx.fill();
     }
-    for (let i = N; i >= 0; i--) {
-      const tw = twist(i / N) * half;
-      ctx.lineTo(centre[i][0] - normal[i][0] * tw, centre[i][1] - normal[i][1] * tw);
-    }
-    ctx.fill();
-    ctx.shadowBlur = 0;
 
-    // Silk strands: edges catch the most light.
+    // Silk strands: faint inner threads, bright hems. Phones get half the threads.
     ctx.strokeStyle = g;
-    for (let s = 0; s < rb.strands; s++) {
-      const v = (s / (rb.strands - 1)) * 2 - 1;
+    const strands = narrow ? Math.ceil(rb.strands / 2) : rb.strands;
+    for (let s = 0; s < strands; s++) {
+      const v = (s / (strands - 1)) * 2 - 1;
       const edge = Math.abs(v);
-      // Silk reads as a smooth sheet: faint inner threads, bright hems.
       ctx.globalAlpha = (0.05 + edge ** 6 * 0.75) * rb.alpha * k;
       ctx.lineWidth = edge > 0.92 ? 1.4 : 0.7;
       ctx.beginPath();
@@ -224,25 +247,46 @@ export function startSky(canvas: HTMLCanvasElement, layer: SkyLayer) {
       ctx.stroke();
     }
 
-    // A sheen caught partway along the ribbon.
-    const sheenU = (t * rb.speed * 0.12 + rb.phase * 0.1) % 1;
-    const si = Math.round(sheenU * N);
-    const sp = centre[si];
+    // A sheen travelling along the ribbon.
+    const [sx, sy] = at((t * rb.speed * 0.12 + rb.phase * 0.1) % 1, 0);
     const sr = half * 2.6;
-    const sh = ctx.createRadialGradient(sp[0], sp[1], 0, sp[0], sp[1], sr);
-    sh.addColorStop(0, 'rgba(255,230,250,0.22)');
+    const sh = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+    sh.addColorStop(0, 'rgba(255,230,250,0.24)');
     sh.addColorStop(1, 'rgba(255,230,250,0)');
     ctx.globalAlpha = rb.alpha * k;
     ctx.fillStyle = sh;
-    ctx.fillRect(sp[0] - sr, sp[1] - sr, sr * 2, sr * 2);
+    ctx.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+
+    // Glitter flowing along the silk, fading in and out at the ends.
+    for (const m of ms) {
+      const u = (m.u + t * m.rate) % 1;
+      const [x, y] = at(u, m.v);
+      const blink = 0.5 + 0.5 * Math.sin(t * 2.2 + m.phase);
+      const d = m.r * (5 + blink * 3);
+      ctx.globalAlpha = (0.25 + blink * 0.75) * rb.alpha * k * Math.sin(u * Math.PI);
+      ctx.drawImage(sprite, x - d / 2, y - d / 2, d, d);
+    }
+  };
+
+  let t = T;
+  const drawRibbons = () => {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+    ctx.globalCompositeOperation = 'lighter';
+    const list = layer === 'tl' ? RIBBONS.slice(0, 2) : RIBBONS.slice(2);
+    list.forEach((rb) => drawRibbon(rb, t, 1, motes[RIBBONS.indexOf(rb)]));
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
   };
 
   const draw = () => {
-    ctx.globalCompositeOperation = 'lighter';
     if (layer !== 'stars') {
-      for (const rb of layer === 'tl' ? RIBBONS.slice(0, 2) : RIBBONS.slice(2)) drawRibbon(rb, T, 1);
+      drawRibbons();
       return;
     }
+    ctx.globalCompositeOperation = 'lighter';
     const { stars, flakes } = seed();
 
     for (const s of stars) {
@@ -296,5 +340,31 @@ export function startSky(canvas: HTMLCanvasElement, layer: SkyLayer) {
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
   resize();
-  return () => ro.disconnect();
+
+  // The ribbons are alive while motion is on: they twist, sway and carry their glitter. The stars stay painted.
+  let raf = 0;
+  let last = 0;
+  const loop = (now: number) => {
+    // Clamped so a tab coming back from the background does not jump.
+    t += Math.max(0, Math.min(0.05, (now - last) / 1000));
+    last = now;
+    drawRibbons();
+    raf = requestAnimationFrame(loop);
+  };
+  return {
+    setMoving(on: boolean) {
+      if (layer === 'stars' || on === raf > 0) return;
+      if (on) {
+        last = performance.now();
+        raf = requestAnimationFrame(loop);
+      } else {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    },
+    stop() {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    },
+  };
 }

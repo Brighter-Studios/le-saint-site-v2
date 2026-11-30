@@ -1,0 +1,67 @@
+/*
+ * Day 25: a secret. A slim lavender sparkle resting under the calendar, nothing more.
+ * No animation, no click, no text: only a hover that wakes it for a moment.
+ * --wake (0 = faint, 1 = full light) is set inline by StarGift.
+ */
+
+.bv-star-gift {
+  display: grid;
+  place-items: center;
+  margin-top: clamp(16px, 3vh, 38px);
+}
+.bv-star {
+  --wake: 1;
+  --size: calc(clamp(44px, 6.5vh, 76px) * (0.75 + 0.25 * var(--wake)));
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1;
+  opacity: calc(0.4 + 0.6 * var(--wake));
+  transition:
+    opacity 0.5s var(--ease-out),
+    scale 0.6s var(--ease-out);
+}
+.bv-star__mark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bv-star__inner {
+  transition: rotate 0.8s var(--ease-out);
+}
+/* A soft light behind the star, quiet at rest. */
+.bv-star__glow {
+  position: absolute;
+  inset: -70%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 226 246 / 0.5), rgb(196 168 255 / 0.18) 45%, transparent);
+  opacity: calc(0.15 + 0.35 * var(--wake));
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bv-star:hover {
+    opacity: 1;
+    scale: 1.08;
+  }
+  .bv-star:hover .bv-star__glow {
+    opacity: 1;
+  }
+  .bv-star:hover .bv-star__inner {
+    rotate: 45deg;
+  }
+}
+
+@media (max-width: 600px) {
+  .bv-star {
+    --size: calc(48px * (0.75 + 0.25 * var(--wake)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bv-star,
+  .bv-star__inner {
+    transition: opacity 0.3s;
+  }
+}
