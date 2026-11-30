@@ -37,7 +37,8 @@ export function fallbackCalendar(year = 2026): Calendar {
     days: Array.from({ length: DAY_COUNT }, (_, i) => ({
       n: i + 1,
       // December is always UTC+1 in Paris.
-      unlockAt: new Date(Date.UTC(year, 11, i + 1) - 3600_000).toISOString(),
+      // In 2026, day 1 exceptionally opens at noon instead of midnight.
+      unlockAt: new Date(Date.UTC(year, 11, i + 1) - 3600_000 + (year === 2026 && i === 0 ? 12 * 3600_000 : 0)).toISOString(),
       unlocked: false,
     })),
   };
