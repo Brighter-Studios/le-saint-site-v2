@@ -108,7 +108,7 @@ void main() {
   col += vec3(1.0, 0.93, 1.0) * step(0.86, h) * exp(-dot(d, d) * 70.0) * tw;
 
   // It blooms out of the door, and draws in towards the heart as it falls.
-  col *= smoothstep(uReveal, uReveal - 0.45, r0);
+  col *= 1.0 - smoothstep(uReveal - 0.45, uReveal, r0);
   col *= exp(-r0 * r0 * uSquash);
 
   // Thinner over the door until the fall, so the number stays readable.

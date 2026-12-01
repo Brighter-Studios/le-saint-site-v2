@@ -272,7 +272,8 @@ export default function AdventPage() {
   const activate = useCallback(
     (d: CalendarDay, rect: DOMRect) => {
       if (opening !== null) return;
-      if (opened.includes(d.n) || !motionOn) {
+      // The dev server replays the opening on every click, to try it out.
+      if ((opened.includes(d.n) && !import.meta.env.DEV) || !motionOn) {
         markOpened(d.n);
         navigate(`${BASE}/jour/${d.n}`);
         return;
