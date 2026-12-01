@@ -8,6 +8,12 @@ services:
     image: brighter-site:latest
     container_name: brighter-site
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     ports: ["${BIND_HOST:-192.168.1.200}:8091:8080"]
     networks: [brighter-web]
     read_only: true
