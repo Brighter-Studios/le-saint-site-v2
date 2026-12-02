@@ -409,7 +409,7 @@ export const Collection = forwardRef<HTMLElement, Props>(function Collection({ c
         <h2 id="bv-col-title" className="bv-col__title">
           The Collection
         </h2>
-        <p className="bv-col__lede">Pieces hide behind the doors all through Advent. Find every one before Christmas and a gift is yours.</p>
+        <p className="bv-col__lede">Pieces are hidden in many places. Find them all, and on Christmas Day you will receive a gift.</p>
         <Progress col={col} />
       </header>
 
@@ -565,7 +565,7 @@ export const Collection = forwardRef<HTMLElement, Props>(function Collection({ c
                           <span className="bv-col__chip is-soon">Still hidden</span>
                         </p>
                         <h3 className="bv-col__caption-title is-soon">Coming soon</h3>
-                        <p className="bv-col__caption-hint">New pieces appear as the doors open. Keep an eye on the calendar.</p>
+                        <p className="bv-col__caption-hint">New pieces arrive over the coming days.</p>
                       </>
                     )}
                   </motion.div>

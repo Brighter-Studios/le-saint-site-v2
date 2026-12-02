@@ -76,6 +76,10 @@ export function createGallery(
     const box = canvas.getBoundingClientRect();
     const W = canvas.clientWidth;
     const H = canvas.clientHeight;
+    if (!box.width || !box.height) return;
+    // Screen pixels to canvas pixels, in case an ancestor is scaled (an opening animation, say).
+    const kx = W / box.width;
+    const ky = H / box.height;
     renderer.setScissor(0, 0, W, H);
     renderer.clear();
     const view = clipOf()?.getBoundingClientRect();
@@ -113,10 +117,10 @@ export function createGallery(
       s.stage.pivot.position.y = still ? 0 : Math.sin(t / 1000 * 1.1 + s.phase) * 0.06;
 
       // Drawn into a box larger than the spot, zoomed out to match, so a piece turning past its spot is never cut.
-      const vw = r.width * PAD;
-      const vh = r.height * PAD;
-      const vx = r.left - box.left + r.width / 2 - vw / 2;
-      const vy = r.top - box.top + r.height / 2 - vh / 2;
+      const vw = r.width * kx * PAD;
+      const vh = r.height * ky * PAD;
+      const vx = (r.left - box.left + r.width / 2) * kx - vw / 2;
+      const vy = (r.top - box.top + r.height / 2) * ky - vh / 2;
       const sx = Math.max(0, vx);
       const sy = Math.max(0, vy);
       const sw = Math.min(W, vx + vw) - sx;

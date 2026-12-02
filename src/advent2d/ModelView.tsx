@@ -16,12 +16,16 @@ export function loadModel(url: string): Promise<THREE.Object3D> {
   if (!p) {
     p = loader.loadAsync(url).then((gltf) => {
       const root = gltf.scene;
-      const box = new THREE.Box3().setFromObject(root);
+      // The piece sits in its own group, so a transform on the file's root cannot skew the centring.
+      const inner = new THREE.Group();
+      inner.add(root);
+      const wrap = new THREE.Group();
+      wrap.add(inner);
+      wrap.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(inner, true);
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
-      const wrap = new THREE.Group();
-      root.position.sub(center);
-      wrap.add(root);
+      inner.position.sub(center);
       wrap.scale.setScalar(1.6 / Math.max(size.x, size.y, size.z, 1e-6));
       return wrap;
     });
