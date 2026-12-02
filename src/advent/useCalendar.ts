@@ -101,7 +101,13 @@ export function useOpened() {
   const [opened, setOpened] = useState<number[]>(() => {
     try {
       const v = JSON.parse(readStored() ?? '[]');
-      return Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : [];
+      const list: number[] = Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : [];
+      // `?refermer=2` closes a door again in this browser, so its opening can be played once more.
+      const again = Number(new URLSearchParams(location.search).get('refermer'));
+      if (!list.includes(again)) return list;
+      const kept = list.filter((n) => n !== again);
+      store(kept);
+      return kept;
     } catch {
       return [];
     }
