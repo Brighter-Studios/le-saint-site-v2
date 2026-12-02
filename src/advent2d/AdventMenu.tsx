@@ -9,10 +9,19 @@ import { Sparkle } from './Sparkle';
  */
 export const MAIN_SITE_URL = '/';
 
-type Section = 'calendar' | 'chalet';
+type Section = 'collection' | 'calendar' | 'chalet';
 
 interface Props {
   section: Section;
+  /** The collection is open (from day 2). */
+  collection: boolean;
+  /** Pieces found so far, out of all of them. */
+  owned: number;
+  total: number;
+  /** Gifts unlocked but not opened yet. */
+  toOpen: number;
+  /** Gifts not opened yet, out of all of them. */
+  left: number;
   reduce: boolean;
   /** Animations are switched off: the mark shows its finished state. */
   still: boolean;
@@ -61,7 +70,7 @@ function AdventMark({ still }: { still: boolean }) {
 }
 
 /** The advent section's menu: the section's mark on top, its rooms, and the way out at the bottom. */
-export function AdventMenu({ section, reduce, still, onOpenChange }: Props) {
+export function AdventMenu({ section, collection, owned, total, toOpen, left, reduce, still, onOpenChange }: Props) {
   const navigate = useNavigate();
   const [openings, setOpenings] = useState(0);
   // Unmounted while open (a gift panel took over): the page must not stay locked as if the menu were still up.
@@ -69,10 +78,11 @@ export function AdventMenu({ section, reduce, still, onOpenChange }: Props) {
 
   const items = useMemo<StaggeredMenuItem[]>(
     () => [
-      { label: 'Calendar', hint: '25 gifts', link: '/advent/', current: section === 'calendar' },
+      ...(collection ? [{ label: 'Collection', hint: `${owned}/${total}`, link: '/advent/collection', current: section === 'collection' }] : []),
+      { label: 'Calendar', hint: toOpen > 0 ? `${toOpen} to open` : left > 0 ? `${left} left` : undefined, link: '/advent/', current: section === 'calendar' },
       { label: 'The Cabin', hint: 'Opening soon', link: '/advent/chalet', current: section === 'chalet' },
     ],
-    [section],
+    [section, collection, owned, total, toOpen, left],
   );
 
   return (

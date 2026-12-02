@@ -864,7 +864,7 @@
   }
 }
 
-/* Midnight: a comet drops onto the door that just unlocked. */
+/* Unlock: a comet drops onto the door that just unlocked. */
 .bv-tile__comet {
   position: absolute;
   z-index: 5;
@@ -1536,10 +1536,10 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.bv-arrow--chalet {
+.bv-arrow--down {
   bottom: var(--fi);
 }
-.bv-arrow--calendar {
+.bv-arrow--up {
   top: calc(var(--fi) + 10px);
 }
 .bv-arrow svg {
@@ -1567,11 +1567,11 @@
   }
 }
 /* A nudge toward the other section. */
-.bv-slide.is-moving .bv-arrow--chalet svg {
+.bv-slide.is-moving .bv-arrow--down svg {
   animation: bv-arrow-down 2.2s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .bv-arrow--calendar svg {
+  .bv-arrow--up svg {
     animation: bv-arrow-up 2.2s ease-in-out infinite;
   }
 }
