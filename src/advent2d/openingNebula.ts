@@ -171,8 +171,16 @@ export function playNebulaOpening(options: Options) {
   const { canvas, card, veil, origin, onBoom, onDone } = options;
   const gl = canvas.getContext('webgl', { antialias: false, depth: false, premultipliedAlpha: true });
   const prog = gl && program(gl);
-  // Without WebGL the canvas is still free for the usual burst.
-  if (!gl || !prog) return playOpening(options);
+  if (!gl || !prog) {
+    // The usual burst draws in 2D, which a canvas already holding WebGL refuses: it gets a fresh one.
+    let fallback = canvas;
+    if (gl) {
+      fallback = canvas.cloneNode() as HTMLCanvasElement;
+      canvas.after(fallback);
+      canvas.style.display = 'none';
+    }
+    return playOpening({ ...options, canvas: fallback });
+  }
 
   const W = innerWidth;
   const H = innerHeight;
@@ -264,9 +272,9 @@ export function playNebulaOpening(options: Options) {
     skip() {
       if (t < BOOM_AT) t = BOOM_AT;
     },
+    // The context is kept: React's strict mode starts the opening twice on the same canvas.
     stop() {
       cancelAnimationFrame(raf);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
 }

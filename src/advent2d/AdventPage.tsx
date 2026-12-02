@@ -284,16 +284,6 @@ export default function AdventPage() {
     [opening, opened, motionOn, markOpened, navigate],
   );
 
-  // `?rejouer=2` plays the opening of an unlocked door again, even one already opened, from the middle of the screen.
-  const replay = useRef(new URLSearchParams(location.search).get('rejouer'));
-  useEffect(() => {
-    const d = days[Number(replay.current) - 1];
-    if (!replay.current || online !== true || !d?.unlocked) return;
-    replay.current = null;
-    if (d.ready) loadDay(d).catch(() => {});
-    setOpening({ n: d.n, origin: new DOMRect(innerWidth / 2 - 90, innerHeight / 2 - 56, 180, 112), burst: false });
-  }, [days, online]);
-
   const burst = useCallback(() => {
     if (!opening) return;
     markOpened(opening.n);
