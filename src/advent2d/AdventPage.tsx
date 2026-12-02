@@ -7,12 +7,15 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion, type Variants }
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useMatch, useNavigate } from 'react-router';
 import { type CalendarDay, DAY_COUNT, dayDate, splitDuration } from '../advent/calendar';
+import { useCollection } from '../advent/collection';
 import { loadDay } from '../advent/loadDay';
 import { useCalendar, useOpened } from '../advent/useCalendar';
 import Counter from '../components/bits/Counter';
 import { About, AboutButton, useAbout } from './About';
 import { AdventMenu } from './AdventMenu';
 import { Chalet } from './Chalet';
+import { CollectReveal } from './CollectReveal';
+import { Collection } from './Collection';
 import { ChaletSign } from './ChaletSign';
 import { Frame, Frost, Hills, Sky } from './Decor';
 import { MotionToggle, useMotionSetting, useSkipReplay, Weather } from './Motion';
@@ -78,29 +81,30 @@ function Status({ next, now, open, online }: { next?: CalendarDay; now: number; 
 const SLIDE_S = 0.82;
 const SLIDE_EASE = [0.76, 0, 0.18, 1] as const;
 
-/** Both sections ride one strip; the blur peaks mid-way, like a fast camera pan. */
-function slideVariants(reduce: boolean, from: string, to: string): Variants {
+type Section = 'collection' | 'calendar' | 'chalet';
+/** Top to bottom. */
+const SECTIONS: Section[] = ['collection', 'calendar', 'chalet'];
+const PATHS: Record<Section, string> = { collection: `${BASE}/collection`, calendar: `${BASE}/`, chalet: `${BASE}/chalet` };
+
+/** The sections ride one strip; the blur peaks mid-way, like a fast camera pan. */
+function slideVariants(reduce: boolean, home: Section): Variants {
   const t = reduce
     ? { duration: 0 }
     : { y: { duration: SLIDE_S, ease: SLIDE_EASE }, filter: { duration: SLIDE_S, ease: 'easeInOut', times: [0, 0.45, 1] } };
   const blur = reduce ? 'blur(0px)' : ['blur(0px)', 'blur(14px)', 'blur(0px)'];
-  return {
-    calendar: { y: from, filter: blur, transition: t },
-    chalet: { y: to, filter: blur, transition: t },
-  };
+  const at = SECTIONS.indexOf(home);
+  return Object.fromEntries(SECTIONS.map((s, i) => [s, { y: `${(at - i) * 100}%`, filter: blur, transition: t }]));
 }
 
-const CAL_VARIANTS = (reduce: boolean) => slideVariants(reduce, '0%', '-100%');
-const CHALET_VARIANTS = (reduce: boolean) => slideVariants(reduce, '100%', '0%');
-
 /**
- * The document never scrolls: wheel, swipe and keys move between the calendar and the chalet instead.
+ * The document never scrolls: wheel, swipe and keys move between the sections instead.
  */
 function useSectionNav(opts: {
-  onChalet: boolean;
+  section: Section;
+  sections: Section[];
   disabled: boolean;
   scroller: React.RefObject<HTMLElement | null>;
-  go: (to: 'calendar' | 'chalet') => void;
+  go: (to: Section) => void;
 }) {
   const state = useRef(opts);
   useEffect(() => {
@@ -115,11 +119,11 @@ function useSectionNav(opts: {
     let spent = false;
 
     const tryGo = (dir: 1 | -1) => {
-      const { onChalet, disabled, go } = state.current;
+      const { section, sections, disabled, go } = state.current;
       if (disabled || performance.now() < busyUntil) return false;
-      if (dir > 0 && !onChalet) go('chalet');
-      else if (dir < 0 && onChalet) go('calendar');
-      else return false;
+      const to = sections[sections.indexOf(section) + dir];
+      if (!to) return false;
+      go(to);
       busyUntil = performance.now() + SLIDE_S * 1000;
       return true;
     };
@@ -140,6 +144,11 @@ function useSectionNav(opts: {
 
     let touch: { y: number; x: number } | null = null;
     const onTouchStart = (e: TouchEvent) => {
+      // Turning a 3D piece is not a swipe.
+      if ((e.target as Element | null)?.closest?.('.bv-model, [data-no-swipe]')) {
+        touch = null;
+        return;
+      }
       const t = e.touches[0];
       touch = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
     };
@@ -182,6 +191,7 @@ export default function AdventPage() {
   const { opened, markOpened, markMissed } = useOpened();
   const match = useMatch(`${BASE}/jour/:n`);
   const onChalet = !!useMatch(`${BASE}/chalet`);
+  const onCollection = !!useMatch(`${BASE}/collection`);
   const navigate = useNavigate();
   const reduce = !!useReducedMotion();
   const { motionOn, toggle: toggleMotion } = useMotionSetting(reduce);
@@ -193,6 +203,13 @@ export default function AdventPage() {
   const about = useAbout(!!match);
 
   const days = calendar.days;
+  // The collection appears with day 2.
+  const collectionOpen = !!days[1]?.unlocked;
+  const col = useCollection(collectionOpen);
+  const { earnDay } = col;
+  const [colFocus, setColFocus] = useState<string | null>(null);
+  const section: Section = onChalet ? 'chalet' : onCollection && collectionOpen ? 'collection' : 'calendar';
+  const sections = useMemo(() => SECTIONS.filter((s) => s !== 'collection' || collectionOpen), [collectionOpen]);
   const routeN = match?.params.n ? Number(match.params.n) : null;
   const panelDay = routeN && days[routeN - 1]?.unlocked ? days[routeN - 1] : undefined;
 
@@ -225,8 +242,16 @@ export default function AdventPage() {
       navigate(`${BASE}/`, { replace: true });
     } else {
       markOpened(routeN);
+      earnDay(routeN);
     }
-  }, [routeN, online, days, navigate, markOpened]);
+  }, [routeN, online, days, navigate, markOpened, earnDay]);
+
+  useEffect(() => {
+    if (onCollection && online === true && !collectionOpen) {
+      setNotice('The collection opens on December 2.');
+      navigate(`${BASE}/`, { replace: true });
+    }
+  }, [onCollection, online, collectionOpen, navigate]);
 
   useEffect(() => {
     if (!notice) return;
@@ -271,29 +296,27 @@ export default function AdventPage() {
 
   const scroller = useRef<HTMLDivElement>(null);
   const chalet = useRef<HTMLElement>(null);
+  const collection = useRef<HTMLElement>(null);
   const sign = useRef<HTMLButtonElement>(null);
-  const goSection = useCallback(
-    (to: 'calendar' | 'chalet') => {
-      navigate(to === 'chalet' ? `${BASE}/chalet` : `${BASE}/`);
-    },
-    [navigate],
-  );
-  useSectionNav({ onChalet, disabled: !!panelDay || opening !== null || menuOpen || about.shown, scroller, go: goSection });
+  const goSection = useCallback((to: Section) => navigate(PATHS[to]), [navigate]);
+  // A new piece waits for the day panel to close, then takes the whole screen.
+  const reveal = !panelDay && !opening && !menuOpen && !about.shown ? col.reveal : null;
+  useSectionNav({ section, sections, disabled: !!panelDay || opening !== null || menuOpen || about.shown || !!reveal, scroller, go: goSection });
 
   // Focus follows the section, so keyboard users land in the part they now see.
   // Compared with the last section rather than a first-run flag, so StrictMode's double effects do not steal focus.
-  const shownSection = useRef(onChalet);
+  const shownSection = useRef(section);
   useEffect(() => {
-    if (shownSection.current === onChalet) return;
-    shownSection.current = onChalet;
-    (onChalet ? chalet.current : sign.current)?.focus({ preventScroll: true });
-  }, [onChalet]);
+    if (shownSection.current === section) return;
+    shownSection.current = section;
+    (section === 'chalet' ? chalet.current : section === 'collection' ? collection.current : sign.current)?.focus({ preventScroll: true });
+  }, [section]);
 
-  // The canvas and SVG animations stop with the CSS ones: motion off, a day panel on top, or the chalet in view.
-  const alive = motionOn && !panelDay && !onChalet;
-  const calVariants = useMemo(() => CAL_VARIANTS(reduce), [reduce]);
-  const chaletVariants = useMemo(() => CHALET_VARIANTS(reduce), [reduce]);
-  const section = onChalet ? 'chalet' : 'calendar';
+  // The canvas and SVG animations stop with the CSS ones: motion off, a day panel on top, or another section in view.
+  const alive = motionOn && !panelDay && section === 'calendar';
+  const calVariants = useMemo(() => slideVariants(reduce, 'calendar'), [reduce]);
+  const chaletVariants = useMemo(() => slideVariants(reduce, 'chalet'), [reduce]);
+  const colVariants = useMemo(() => slideVariants(reduce, 'collection'), [reduce]);
   const unlocked = useMemo(() => days.filter((d) => d.unlocked), [days]);
   const idx = panelDay ? unlocked.findIndex((d) => d.n === panelDay.n) : -1;
   const star = days[24];
@@ -306,9 +329,9 @@ export default function AdventPage() {
         <SparkleDefs />
         <motion.div
           ref={slide}
-          className={`bv-slide ${motionOn ? 'is-moving' : 'is-still'}${panelDay || onChalet ? ' is-covered' : ''}`}
+          className={`bv-slide ${motionOn ? 'is-moving' : 'is-still'}${panelDay || section !== 'calendar' ? ' is-covered' : ''}`}
           variants={calVariants}
-          inert={onChalet}
+          inert={section !== 'calendar'}
         >
           <Sky moving={alive} />
           <Weather />
@@ -316,6 +339,17 @@ export default function AdventPage() {
           <Frost />
           <Frame />
           <div className="bv-tools">
+            {collectionOpen && (
+              <button type="button" className="bv-col-btn" onClick={() => goSection('collection')}>
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M4 10 8 6l4 4" />
+                </svg>
+                <span>Collection</span>
+                <span className="bv-col-btn__count">
+                  {col.owned}/{col.total}
+                </span>
+              </button>
+            )}
             <AboutButton onOpen={about.show} />
             <MotionToggle on={motionOn} onToggle={toggleMotion} />
           </div>
@@ -345,13 +379,25 @@ export default function AdventPage() {
               )}
             </main>
           </motion.div>
-          <SectionArrow to="chalet" onGo={() => goSection('chalet')} />
+          <SectionArrow dir="down" label="Go down to the Cabin" onGo={() => goSection('chalet')} />
           <ChaletSign ref={sign} now={now} onGo={() => goSection('chalet')} />
         </motion.div>
 
+        {collectionOpen && (
+          <Collection
+            ref={collection}
+            col={col}
+            active={section === 'collection'}
+            still={!motionOn}
+            variants={colVariants}
+            focus={colFocus}
+            onDown={() => goSection('calendar')}
+          />
+        )}
+
         <Chalet
           ref={chalet}
-          active={onChalet}
+          active={section === 'chalet'}
           still={reduce}
           now={now}
           variants={chaletVariants}
@@ -359,7 +405,19 @@ export default function AdventPage() {
           onEnter={() => setNotice('The chalet is almost ready. Come back in a little while.')}
         />
 
-        {!panelDay && <AdventMenu section={section} reduce={reduce && !motionOn} still={!motionOn} onOpenChange={setMenuOpen} />}
+        {!panelDay && (
+          <AdventMenu
+            section={section}
+            collection={collectionOpen}
+            owned={col.owned}
+            total={col.total}
+            toOpen={unlocked.filter((d) => !opened.includes(d.n)).length}
+            left={DAY_COUNT - days.filter((d) => opened.includes(d.n)).length}
+            reduce={reduce && !motionOn}
+            still={!motionOn}
+            onOpenChange={setMenuOpen}
+          />
+        )}
 
         <div className="bv-toasts" aria-live="polite">
           {notice && <p className="bv-toast">{notice}</p>}
@@ -383,6 +441,23 @@ export default function AdventPage() {
         </AnimatePresence>
 
         {opening && <Opening key={opening.n} n={opening.n} origin={opening.origin} onBoom={burst} onDone={endOpening} />}
+
+        <AnimatePresence>
+          {reveal && (
+            <CollectReveal
+              key={reveal.id}
+              item={reveal}
+              still={!motionOn}
+              unsaved={!col.name}
+              onSee={() => {
+                setColFocus(reveal.id);
+                col.dismissReveal();
+                goSection('collection');
+              }}
+              onClose={col.dismissReveal}
+            />
+          )}
+        </AnimatePresence>
 
         <AnimatePresence onExitComplete={about.exited}>{about.open && !panelDay && <About key="about" onClose={about.hide} />}</AnimatePresence>
       </motion.div>
