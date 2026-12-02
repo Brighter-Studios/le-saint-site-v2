@@ -151,7 +151,7 @@ export const Chalet = forwardRef<HTMLElement, Props>(function Chalet({ active, s
         <div className="bv-chalet__rime" />
       </div>
 
-      <SectionArrow to="calendar" onGo={onBack} />
+      <SectionArrow dir="up" label="Go up to the calendar" onGo={onBack} />
 
       <div className="bv-chalet__aside">
         <h2 id="bv-chalet-title" className="bv-chalet__title">

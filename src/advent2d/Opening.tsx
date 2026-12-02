@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react';
 import './opening.css';
 import { playOpening, type Rect } from './openingFx';
+import { playNebulaOpening } from './openingNebula';
+
+/** Days with their own opening; the others use the burst of openingFx.ts. */
+const OPENINGS: Record<number, typeof playOpening> = { 2: playNebulaOpening };
 import { GIFT_DAYS } from './giftDays';
 import { GiftWrap } from './GiftWrap';
 
@@ -27,7 +31,8 @@ export function Opening({ n, origin, onBoom, onDone }: Props) {
 
   useEffect(() => {
     let burst = false;
-    const fx = playOpening({
+    const play = OPENINGS[n] ?? playOpening;
+    const fx = play({
       canvas: canvas.current!,
       card: card.current!,
       veil: veil.current!,

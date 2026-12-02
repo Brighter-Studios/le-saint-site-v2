@@ -1,6 +1,6 @@
 # Le saint site v2
 
-Le nouveau site de Brighter Builds, sur [brighter-builds.com](https://brighter-builds.com). Le site est une seule page : **Advent 2026**, le calendrier de l'avent aux couleurs de Brighter : 24 cadeaux du 1er au 24 décembre, plus un 25e le jour de Noël, chacun ouvert à minuit heure de Paris.
+Le nouveau site de Brighter Builds, sur [brighter-builds.com](https://brighter-builds.com). Le site est une seule page : **Advent 2026**, le calendrier de l'avent aux couleurs de Brighter : 24 cadeaux du 1er au 24 décembre, plus un 25e le jour de Noël, ouverts à midi, heure de Paris, sauf le 25e qui ouvre à minuit.
 
 ## Le contenu des cadeaux n'est pas ici
 

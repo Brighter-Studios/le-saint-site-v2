@@ -19,7 +19,14 @@
     .bv-about__next,
     .kit-gift__reveal,
     .kit-code__bar button,
-    .kit-gift__secret button
+    .kit-gift__secret button,
+    .bv-col-btn,
+    .bv-col__save,
+    .bv-col__back,
+    .bv-col__nav,
+    .bv-col__look,
+    .bv-reveal__see,
+    .bv-reveal__close
   ) {
   --glow-a: rgb(255 143 208 / 0.42);
   --glow-b: rgb(143 176 255 / 0.36);
@@ -45,7 +52,7 @@
 }
 
 /* The main action of a pop-up looks like a door that is ready to open: brighter glass, warmer light. */
-.bv-root .bv-page :is(.bv-panel__retry, .bv-about__next, .kit-gift__reveal) {
+.bv-root .bv-page :is(.bv-panel__retry, .bv-about__next, .kit-gift__reveal, .bv-reveal__see, .bv-col__look) {
   --glow-a: rgb(255 158 214 / 0.75);
   --glow-b: rgb(255 178 204 / 0.6);
   --rim: rgb(255 238 250 / 0.85);

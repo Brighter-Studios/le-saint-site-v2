@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { API, type Calendar, fallbackCalendar } from './calendar';
 
 /**
- * Loads the calendar, keeps a server-synced clock and listens for midnight unlocks.
+ * Loads the calendar, keeps a server-synced clock and listens for live unlocks.
  * The server decides what is open; the client clock only drives countdowns.
  */
 export function useCalendar() {
@@ -45,7 +45,7 @@ export function useCalendar() {
     return () => clearTimeout(id);
   }, []);
 
-  // Live unlocks pushed at midnight.
+  // Live unlocks pushed by the server.
   useEffect(() => {
     if (typeof EventSource === 'undefined') return;
     const es = new EventSource(`${API}/events`);
@@ -101,7 +101,13 @@ export function useOpened() {
   const [opened, setOpened] = useState<number[]>(() => {
     try {
       const v = JSON.parse(readStored() ?? '[]');
-      return Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : [];
+      const list: number[] = Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : [];
+      // `?refermer=2` closes a door again in this browser, so its opening can be played once more.
+      const again = Number(new URLSearchParams(location.search).get('refermer'));
+      if (!list.includes(again)) return list;
+      const kept = list.filter((n) => n !== again);
+      store(kept);
+      return kept;
     } catch {
       return [];
     }

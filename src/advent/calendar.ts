@@ -30,7 +30,7 @@ export const WING_LABEL: Record<Wing, string> = {
   independant: 'Independent',
 };
 
-/** Used before the API answers (or when it is down): every day locked, at Paris midnight. */
+/** Used before the API answers (or when it is down): every day locked, day 1 opening at noon Paris time, the others at 07:30. */
 export function fallbackCalendar(year = 2026): Calendar {
   return {
     year,
@@ -38,9 +38,8 @@ export function fallbackCalendar(year = 2026): Calendar {
     serverNow: new Date().toISOString(),
     days: Array.from({ length: DAY_COUNT }, (_, i) => ({
       n: i + 1,
-      // December is always UTC+1 in Paris.
-      // In 2026, day 1 exceptionally opens at noon instead of midnight.
-      unlockAt: new Date(Date.UTC(year, 11, i + 1) - 3600_000 + (year === 2026 && i === 0 ? 12 * 3600_000 : 0)).toISOString(),
+      // December is always UTC+1 in Paris: noon is 11:00 UTC, 07:30 is 06:30 UTC.
+      unlockAt: new Date(Date.UTC(year, 11, i + 1, i === 0 ? 11 : 6, i === 0 ? 0 : 30)).toISOString(),
       unlocked: false,
     })),
   };
