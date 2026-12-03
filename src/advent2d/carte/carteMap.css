@@ -1,0 +1,854 @@
+@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+/* The map of Charleville mézière: a printed sheet laid on a dark table, full screen on its own page (/advent/carte). */
+.bv-map {
+  --paper: #f1e9d6;
+  --paper-hi: #f8f3e6;
+  --ink: #2b2420;
+  --ink-soft: #6b5e52;
+  --rule: rgb(43 36 32 / 22%);
+  --red: #a3241c;
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 40%, #2e2924, #15120f 70%);
+  color: var(--ink);
+  font-family: var(--serif);
+  text-shadow: none;
+  animation: bv-map-in 0.45s ease-out both;
+}
+.bv-map__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bv-map__svg:active {
+  cursor: grabbing;
+}
+
+/* ---------- type on the sheet ---------- */
+.bv-map__svg text {
+  font-family: var(--serif);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  stroke-opacity: 0.85;
+}
+.bv-map__place {
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+.bv-map__note {
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 500;
+}
+.bv-map__note.is-small {
+  font-size: 12px;
+}
+.bv-map__region-name {
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  opacity: 0.78;
+  stroke-width: 0 !important;
+}
+.bv-map__water {
+  fill: #3f6274;
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  stroke-width: 0 !important;
+}
+.bv-map__water.is-big {
+  font-size: 28px;
+}
+.bv-map__water.is-small {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+.bv-map__water.is-river {
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  stroke-width: 3px !important;
+}
+.bv-map__relief {
+  fill: #7d6143;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.55em;
+  text-transform: uppercase;
+  stroke-width: 0 !important;
+  opacity: 0.8;
+}
+.bv-map__spot {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.bv-map__grid {
+  fill: #3f6274;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.bv-map__compass {
+  fill: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+}
+.bv-map__c-kicker {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+}
+.bv-map__c-title {
+  fill: var(--ink);
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.bv-map__c-sub {
+  fill: var(--ink-soft);
+  font-size: 15px;
+  font-style: italic;
+}
+.bv-map__c-scale {
+  fill: var(--ink);
+  font-size: 10px;
+  font-weight: 600;
+}
+.bv-map__c-scale.is-it {
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 500;
+}
+.bv-map__c-foot {
+  fill: var(--ink-soft);
+  font-size: 10.5px;
+  font-style: italic;
+}
+
+/* ---------- places ---------- */
+.bv-map__pin {
+  cursor: pointer;
+  outline: none;
+}
+.bv-map__sym {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bv-map__pin:hover .bv-map__place,
+.bv-map__pin:focus-visible .bv-map__place {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+/* The picked place, circled by hand in red ink. */
+.bv-map .m-circled {
+  fill: none;
+  stroke: #b3261e;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1.08 1;
+  stroke-dashoffset: 1.08;
+  opacity: 0.9;
+  animation: m-circle 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* ---------- the HUD ---------- */
+.bv-map__title {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: 16px;
+  padding: 8px 14px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper-hi);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+  pointer-events: none;
+}
+.bv-map__title h2 {
+  margin: 0;
+  color: var(--ink);
+  font: 600 22px / 1.05 var(--serif);
+  letter-spacing: 0.01em;
+}
+.bv-map__title small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-soft);
+  font: italic 500 13px var(--serif);
+}
+
+.bv-map__top {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: 16px;
+  display: flex;
+  gap: 8px;
+}
+.bv-map__btn,
+.bv-map__zoom button,
+.bv-map__card > button {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper-hi);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.bv-map__btn {
+  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+}
+.bv-map__btn.is-text {
+  padding: 0 14px;
+  font: 600 16px var(--serif);
+  letter-spacing: 0.02em;
+}
+.bv-map__btn[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper-hi);
+}
+.bv-map__btn:hover,
+.bv-map__zoom button:hover,
+.bv-map__card > button:hover {
+  background: #e9dfc8;
+}
+.bv-map__btn[aria-pressed='true']:hover {
+  background: #45392f;
+}
+.bv-map__btn:active,
+.bv-map__zoom button:active {
+  transform: scale(0.96);
+}
+.bv-map__btn:focus-visible,
+.bv-map__zoom button:focus-visible,
+.bv-map__card > button:focus-visible,
+.bv-map__index button:focus-visible {
+  outline: 2px solid #b3261e;
+  outline-offset: 2px;
+}
+
+.bv-map__zoom {
+  position: absolute;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper-hi);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+  overflow: hidden;
+}
+.bv-map__zoom button {
+  border: 0;
+  border-radius: 0;
+}
+.bv-map__zoom button + button {
+  border-top: 1px solid var(--rule);
+}
+
+.bv-map__legend {
+  position: absolute;
+  top: calc(max(14px, env(safe-area-inset-top)) + 54px);
+  right: 16px;
+  width: min(300px, calc(100vw - 32px));
+  max-height: calc(100% - 200px);
+  overflow: auto;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper-hi);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 45%);
+  animation: bv-map-slide 0.25s ease-out both;
+}
+.bv-map__legend h3 {
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  font: 600 12px var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.bv-map__legend h3 + * {
+  margin-bottom: 16px;
+}
+.bv-map__keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bv-map__keys li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font: 500 14px / 1.15 var(--serif);
+}
+.bv-map__keys svg {
+  flex: none;
+}
+.bv-map__index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bv-map__index button {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 1px dotted var(--rule);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.bv-map__index li:last-child button {
+  border-bottom: 0;
+}
+.bv-map__index button:hover,
+.bv-map__index button[aria-current='true'] {
+  background: rgb(43 36 32 / 6%);
+}
+.bv-map__index-n {
+  color: var(--ink-soft);
+  font: 600 12px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.bv-map__index-name {
+  font: 600 16px / 1.2 var(--serif);
+}
+.bv-map__index-tag {
+  color: var(--ink-soft);
+  font: italic 500 13px var(--serif);
+  white-space: nowrap;
+}
+.bv-map__index-tag[data-hostile] {
+  color: var(--red);
+}
+
+/* A gazetteer entry. */
+.bv-map__card {
+  --c: var(--ink);
+  position: absolute;
+  left: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(380px, calc(100vw - 32px));
+  padding: 14px 52px 16px 18px;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--c);
+  border-radius: 4px;
+  background: var(--paper-hi);
+  box-shadow: 0 14px 44px rgb(0 0 0 / 50%);
+  animation: bv-map-card 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.bv-map__card header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.bv-map__card-tag {
+  color: var(--ink-soft);
+  font: 600 11px var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.bv-map__card-tag[data-hostile] {
+  color: var(--red);
+}
+.bv-map__card-coords {
+  color: var(--ink-soft);
+  font: 500 11px ui-monospace, 'SF Mono', Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.bv-map__card h3 {
+  margin: 4px 0 2px;
+  color: var(--ink);
+  font: 600 28px / 1.05 var(--serif);
+}
+.bv-map__card-region {
+  margin: 0 0 8px !important;
+  color: var(--c) !important;
+  font: italic 500 15px var(--serif) !important;
+}
+.bv-map__card p {
+  margin: 0;
+  max-width: 60ch;
+  color: #3d342d;
+  font: 500 17px / 1.4 var(--serif);
+  text-wrap: pretty;
+}
+.bv-map__card > button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-width: 32px;
+  width: 32px;
+  height: 32px;
+}
+
+.bv-map__coords {
+  position: absolute;
+  left: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  padding: 5px 9px;
+  border-radius: 3px;
+  background: rgb(21 18 15 / 70%);
+  color: #e9dfc8;
+  font: 500 11px ui-monospace, 'SF Mono', Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.bv-map__card ~ .bv-map__hint,
+.bv-map__card ~ .bv-map__coords {
+  display: none;
+}
+.bv-map__hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 3px;
+  background: rgb(21 18 15 / 70%);
+  color: #e9dfc8;
+  font: 500 12px var(--sans);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: bv-map-hint 6s ease both;
+}
+@media (hover: none) {
+  .bv-map__coords {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .bv-map__title {
+    left: 10px;
+    padding: 6px 10px;
+  }
+  .bv-map__title h2 {
+    font-size: 18px;
+  }
+  .bv-map__title small {
+    font-size: 12px;
+  }
+  .bv-map__top {
+    right: 10px;
+  }
+  .bv-map__card {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .bv-map__card h3 {
+    font-size: 24px;
+  }
+  .bv-map__card p {
+    font-size: 16px;
+  }
+  .bv-map__legend {
+    top: auto;
+    right: 10px;
+    left: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: auto;
+    max-height: 58%;
+  }
+  .bv-map__zoom {
+    right: 10px;
+    bottom: auto;
+    top: calc(max(14px, env(safe-area-inset-top)) + 54px);
+  }
+  .bv-map__hint {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    font-size: 11px;
+    white-space: normal;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    text-align: center;
+  }
+}
+
+/* ---------- motion ---------- */
+.bv-map .m-smoke circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m-smoke 5s ease-out infinite;
+}
+.bv-map .m-flow {
+  animation: m-flow 2.4s linear infinite;
+}
+
+@keyframes bv-map-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bv-map-slide {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes bv-map-card {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes bv-map-hint {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes m-circle {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes m-smoke {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.5);
+  }
+  20% {
+    opacity: 0.32;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(26px, -70px) scale(2.2);
+  }
+}
+@keyframes m-flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+.bv-map.is-still,
+.bv-map.is-still * {
+  animation: none !important;
+}
+.bv-map.is-still .m-circled {
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bv-map,
+  .bv-map * {
+    animation: none !important;
+  }
+  .bv-map .m-circled {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Faster: the red megalopolis under snow ---------- */
+.bv-map .m-faster-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m-glow 4.5s ease-in-out infinite alternate;
+}
+.bv-map .m-window {
+  animation: m-window 5s steps(1) infinite;
+}
+.bv-map .m-beam {
+  transform: rotate(var(--a0));
+  animation: m-sweep 8s ease-in-out infinite alternate;
+  mix-blend-mode: screen;
+}
+.bv-map .m-beacon {
+  animation: m-beacon 1.6s steps(1) infinite;
+}
+.bv-map .m-flake {
+  fill: #fff;
+  stroke: #8ea3c2;
+  stroke-width: 0.45;
+  animation: m-flake 9s linear infinite;
+}
+@keyframes m-glow {
+  from {
+    opacity: 0.7;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+@keyframes m-window {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.25;
+  }
+  55% {
+    opacity: 0.9;
+  }
+}
+@keyframes m-sweep {
+  from {
+    transform: rotate(var(--a0));
+  }
+  to {
+    transform: rotate(var(--a1));
+  }
+}
+@keyframes m-beacon {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.12;
+  }
+}
+@keyframes m-flake {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  12%,
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--w, 0), 90px);
+  }
+}
+
+/* ---------- Vipe: cash, doomscroll, chaos ---------- */
+.bv-map__svg .m-cash-t,
+.bv-map__svg .m-notif-t,
+.bv-map__svg .m-heart {
+  stroke-width: 0;
+  font-family: system-ui, sans-serif;
+  font-weight: 800;
+}
+.bv-map .m-vipe-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m-glow 2.2s ease-in-out infinite alternate;
+}
+.bv-map .m-cash {
+  animation: m-cash 4s ease-out infinite;
+}
+.bv-map .m-feed {
+  animation: m-feed 3s linear infinite;
+}
+.bv-map .m-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m-heart 2.4s ease-out infinite;
+}
+.bv-map .m-notif {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m-notif 1.8s ease-in-out infinite;
+}
+.bv-map .m-jitter {
+  animation: m-flow 0.9s linear infinite, m-jitter 0.35s steps(2) infinite;
+}
+.bv-map .m-jitter.is-b {
+  animation: m-flow 1.4s linear infinite reverse, m-jitter 0.5s steps(2) infinite reverse;
+}
+.bv-map .m-chaos-t {
+  animation: m-jitter 0.3s steps(2) infinite;
+}
+@keyframes m-cash {
+  0% {
+    opacity: 0;
+    transform: translate(0, 10px) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0), -46px) rotate(var(--r, 30deg));
+  }
+}
+@keyframes m-feed {
+  to {
+    transform: translateY(-104px);
+  }
+}
+@keyframes m-heart {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -22px) scale(1.2);
+  }
+}
+@keyframes m-notif {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+@keyframes m-jitter {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(1.2px, -0.8px);
+  }
+  100% {
+    transform: translate(-1px, 0.9px);
+  }
+}
+
+/* ---------- Brighter: nebula, pearl heart, sparkles and rising light ---------- */
+.bv-map .m-br-turn {
+  animation: m-br-turn 70s linear infinite;
+}
+.bv-map .m-br-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m-glow 6s ease-in-out infinite alternate;
+}
+.bv-map .m-br-heart {
+  animation: m-br-heart 4.8s ease-in-out infinite alternate;
+}
+.bv-map .m-br-light {
+  animation: m-window 4s steps(1) infinite;
+}
+.bv-map .m-br-star {
+  animation: m-br-star 4s ease-in-out infinite;
+}
+.bv-map .m-br-mote {
+  animation: m-br-mote 9s linear infinite;
+}
+@keyframes m-br-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes m-br-heart {
+  from {
+    opacity: 0.65;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+@keyframes m-br-star {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.15) rotate(-30deg);
+  }
+  45%,
+  55% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+@keyframes m-br-mote {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15%,
+  75% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--w, 0), -110px);
+  }
+}
+
+/* ---------- Leo kingdom: banner, crows, embers ---------- */
+.bv-map .m-leo-flag {
+  transform-origin: -19px -34px;
+  animation: m-leo-flag 2.8s ease-in-out infinite alternate;
+}
+.bv-map .m-leo-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m-glow 3.6s ease-in-out infinite alternate;
+}
+.bv-map .m-leo-orbit {
+  animation: m-br-turn 18s linear infinite;
+}
+.bv-map .m-leo-flap {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m-leo-flap 0.5s ease-in-out infinite alternate;
+}
+.bv-map .m-leo-ember {
+  animation: m-leo-ember 7s ease-out infinite;
+}
+@keyframes m-leo-flag {
+  from {
+    transform: skewY(-4deg) scaleX(0.94);
+  }
+  to {
+    transform: skewY(5deg) scaleX(1.04);
+  }
+}
+@keyframes m-leo-flap {
+  to {
+    transform: scaleY(-0.6);
+  }
+}
+@keyframes m-leo-ember {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--w, 0), -70px);
+  }
+}

@@ -1,7 +1,7 @@
 import { rng } from '../scene/rand';
 
-/** Paris midnight on 5 December 2026 (December is always UTC+1). */
-export const CHALET_OPENS_AT = Date.UTC(2026, 11, 5) - 3600_000;
+/** Paris midnight on 12 December 2026 (December is always UTC+1). Pushed back from the 5th on day 4. */
+export const CHALET_OPENS_AT = Date.UTC(2026, 11, 12) - 3600_000;
 
 interface Flake {
   x: number;

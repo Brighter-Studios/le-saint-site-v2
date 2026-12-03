@@ -3,6 +3,7 @@ import { Component, type ComponentType, type ReactNode, useEffect, useLayoutEffe
 import { type CalendarDay, dayDate, WING_LABEL } from '../advent/calendar';
 import { loadDay } from '../advent/loadDay';
 import type { DayProps } from '../kit/api';
+import { AsciiRain } from './AsciiRain';
 import { Sparkle } from './Sparkle';
 import { TileFace } from './Tile';
 
@@ -144,6 +145,11 @@ export function Panel({ day, prev, next, burst, onClose, onGo }: Props) {
             : { type: 'spring', stiffness: 190, damping: 26, mass: 0.9 }
         }
       >
+        {day.n === 3 && (
+          <div className="bv-panel__hack" aria-hidden="true">
+            <AsciiRain size={14} />
+          </div>
+        )}
         <motion.div className="bv-panel__inner" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.2, delay: reduce ? 0 : 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
           <header className="bv-panel__head">
             <div className="bv-panel__sky" aria-hidden="true" />

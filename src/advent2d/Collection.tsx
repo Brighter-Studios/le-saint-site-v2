@@ -616,7 +616,9 @@ export const Collection = forwardRef<HTMLElement, Props>(function Collection({ c
                   initial={still ? false : { scale: 0.4, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1, transition: { duration: 0.7, ease: EASE } }}
                 />
+                {/* Keyed by piece: turning remounts the spot, so the gallery never draws a stale or hidden element. */}
                 <motion.span
+                  key={item.id}
                   layoutId={`bv-piece-${item.id}`}
                   transition={layout}
                   ref={spotRef(item.id)}

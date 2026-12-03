@@ -5,6 +5,8 @@ import { rng } from '../scene/rand';
 import { GIFT_DAYS } from './giftDays';
 import { GiftWrap } from './GiftWrap';
 import './ready.css';
+import { AsciiRain } from './AsciiRain';
+import { TileNebula } from './TileNebula';
 import { Sparkle } from './Sparkle';
 
 export type TileState = 'locked' | 'ready' | 'opened';
@@ -91,6 +93,16 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
         <span className="bv-tile__glass" aria-hidden="true" />
         {state === 'opened' && day.cover && <TileCover src={day.cover} />}
         <span className="bv-tile__aurora" aria-hidden="true" />
+        {day.n === 2 && (
+          <span className="bv-tile__nebula" aria-hidden="true">
+            <TileNebula />
+          </span>
+        )}
+        {day.n === 3 && (
+          <span className="bv-tile__hack" aria-hidden="true">
+            <AsciiRain size={11} head="#f6ecff" trail="#b982ff" />
+          </span>
+        )}
         <span className="bv-tile__sheen" aria-hidden="true" />
         {state === 'ready' && GIFT_DAYS.has(day.n) && <GiftWrap />}
         {state === 'ready' && (

@@ -5,6 +5,10 @@ import { playNebulaOpening } from './openingNebula';
 
 /** Days with their own opening; the others use the burst of openingFx.ts. */
 const OPENINGS: Record<number, typeof playOpening> = { 2: playNebulaOpening };
+/** Openings kept out of the main bundle until their day (served from assets/day3/, closed by nginx before then). */
+const LATER: Record<number, () => Promise<typeof playOpening>> = {
+  3: () => import('./day3/openingHack').then((m) => m.playHackOpening),
+};
 import { GIFT_DAYS } from './giftDays';
 import { GiftWrap } from './GiftWrap';
 
@@ -31,37 +35,46 @@ export function Opening({ n, origin, onBoom, onDone }: Props) {
 
   useEffect(() => {
     let burst = false;
-    const play = OPENINGS[n] ?? playOpening;
-    const fx = play({
-      canvas: canvas.current!,
-      card: card.current!,
-      veil: veil.current!,
-      origin: start.current,
-      onBoom: () => {
-        burst = true;
-        // From here on the panel underneath takes the clicks.
-        root.current?.classList.add('is-burst');
-        callbacks.current.onBoom();
-      },
-      onDone: () => callbacks.current.onDone(),
-    });
+    let dead = false;
+    let fx: ReturnType<typeof playOpening> | null = null;
+    const begin = (play: typeof playOpening) => {
+      if (dead) return;
+      fx = play({
+        canvas: canvas.current!,
+        card: card.current!,
+        veil: veil.current!,
+        origin: start.current,
+        onBoom: () => {
+          burst = true;
+          // From here on the panel underneath takes the clicks.
+          root.current?.classList.add('is-burst');
+          callbacks.current.onBoom();
+        },
+        onDone: () => callbacks.current.onDone(),
+      });
+    };
+    const later = LATER[n];
+    if (later) later().then(begin, () => begin(playOpening));
+    else begin(OPENINGS[n] ?? playOpening);
+    const skip = () => fx?.skip();
     const onKey = (e: KeyboardEvent) => {
       if (burst || e.repeat || !['Escape', 'Enter', ' '].includes(e.key)) return;
       e.preventDefault();
-      fx.skip();
+      skip();
     };
     const el = root.current!;
-    el.addEventListener('click', fx.skip);
+    el.addEventListener('click', skip);
     addEventListener('keydown', onKey);
     return () => {
-      fx.stop();
-      el.removeEventListener('click', fx.skip);
+      dead = true;
+      fx?.stop();
+      el.removeEventListener('click', skip);
       removeEventListener('keydown', onKey);
     };
   }, []);
 
   return (
-    <div ref={root} className="bv-opening" aria-hidden="true">
+    <div ref={root} className={`bv-opening${n === 3 ? ' bv-opening--hack' : ''}`} aria-hidden="true">
       <div ref={veil} className="bv-opening__veil" />
       <div ref={card} className="bv-opening__card">
         <span className="bv-opening__halo" />

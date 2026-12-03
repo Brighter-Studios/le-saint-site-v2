@@ -75,15 +75,12 @@ export function useCalendar() {
 
 const KEY = 'bb-advent-2026-opened';
 
-/** How many of the latest unlocked days can still be waiting to be opened; older ones count as opened. */
-const PENDING_FIRST_VISIT = 2; // today and the day before
-const PENDING_RETURNING = 3;
-
-function readStored(): string | null {
+function readStored(): number[] {
   try {
-    return localStorage.getItem(KEY);
+    const v = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : [];
   } catch {
-    return null;
+    return [];
   }
 }
 
@@ -95,23 +92,26 @@ function store(opened: number[]) {
   }
 }
 
-export function useOpened() {
-  // Nothing stored means this browser has never loaded the calendar.
-  const firstVisit = useRef(readStored() === null);
+const union = (prev: number[], extra: number[]) => {
+  const missing = extra.filter((n) => !prev.includes(n));
+  return missing.length ? [...prev, ...missing] : prev;
+};
+
+/**
+ * The doors this visitor has opened. Every door starts closed. Once a collector name is set,
+ * the opened doors are kept under that name on the server, so they follow it to other devices.
+ */
+export function useOpened(name: string | null) {
+  // `?refermer=2` closes a door again in this browser, so its opening can be played once more.
   const [opened, setOpened] = useState<number[]>(() => {
-    try {
-      const v = JSON.parse(readStored() ?? '[]');
-      const list: number[] = Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : [];
-      // `?refermer=2` closes a door again in this browser, so its opening can be played once more.
-      const again = Number(new URLSearchParams(location.search).get('refermer'));
-      if (!list.includes(again)) return list;
-      const kept = list.filter((n) => n !== again);
-      store(kept);
-      return kept;
-    } catch {
-      return [];
-    }
+    const list = readStored();
+    const again = Number(new URLSearchParams(location.search).get('refermer'));
+    if (!list.includes(again)) return list;
+    const kept = list.filter((n) => n !== again);
+    store(kept);
+    return kept;
   });
+
   const markOpened = useCallback((n: number) => {
     setOpened((prev) => {
       if (prev.includes(n)) return prev;
@@ -120,16 +120,29 @@ export function useOpened() {
       return next;
     });
   }, []);
-  /** `latest` is the newest unlocked day, 0 before the first one. Also records the visit. */
-  const markMissed = useCallback((latest: number) => {
-    const pending = firstVisit.current ? PENDING_FIRST_VISIT : PENDING_RETURNING;
-    firstVisit.current = false;
-    setOpened((prev) => {
-      const missed = Array.from({ length: Math.max(0, latest - pending) }, (_, i) => i + 1).filter((n) => !prev.includes(n));
-      const next = missed.length ? [...prev, ...missed] : prev;
-      store(next);
-      return next;
-    });
-  }, []);
-  return { opened, markOpened, markMissed };
+
+  useEffect(() => {
+    if (!name) return;
+    let alive = true;
+    fetch(`${API}/collection/collectors/${encodeURIComponent(name)}/days`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ days: opened }),
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data: { days: number[] }) => {
+        if (!alive) return;
+        setOpened((prev) => {
+          const next = union(prev, data.days);
+          if (next !== prev) store(next);
+          return next;
+        });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [name, opened]);
+
+  return { opened, markOpened };
 }

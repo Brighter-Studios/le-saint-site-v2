@@ -27,6 +27,8 @@ export function loadModel(url: string): Promise<THREE.Object3D> {
       const center = box.getCenter(new THREE.Vector3());
       inner.position.sub(center);
       wrap.scale.setScalar(1.6 / Math.max(size.x, size.y, size.z, 1e-6));
+      // The file's own animations (a background of sparkles, rings, a halo) are played by each copy.
+      wrap.animations = gltf.animations;
       return wrap;
     });
     p.catch(() => cache.delete(url));
@@ -111,6 +113,7 @@ export default function ModelView({ url, lit, fade = 1.4, active, interactive = 
     let raf = 0;
     let disposed = false;
     let model: THREE.Object3D | null = null;
+    let mixer: THREE.AnimationMixer | null = null;
     let curLit = intro ? 0 : live.current.lit;
     const grow = intro && !live.current.still;
     let base = 1;
@@ -138,6 +141,11 @@ export default function ModelView({ url, lit, fade = 1.4, active, interactive = 
       (m) => {
         if (disposed) return;
         model = m.clone(true);
+        if (model.animations.length) {
+          mixer = new THREE.AnimationMixer(model);
+          for (const clip of model.animations) mixer.clipAction(clip).play();
+          mixer.update(0);
+        }
         base = model.scale.x;
         if (grow) model.scale.setScalar(base * 0.001);
         stage.pivot.add(model);
@@ -153,6 +161,7 @@ export default function ModelView({ url, lit, fade = 1.4, active, interactive = 
       prev = t;
       const L = live.current;
       if (!L.active || !model) return;
+      if (mixer && !L.still) mixer.update(dt);
       const target = L.lit;
       if (L.still || L.fade <= 0) curLit = target;
       else curLit += Math.sign(target - curLit) * Math.min(Math.abs(target - curLit), dt / L.fade);
