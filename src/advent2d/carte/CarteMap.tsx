@@ -853,28 +853,79 @@ const SPOTS: [P, string][] = [
   [at(60, 200), '212'],
 ];
 
-// Small engraved vignettes, kept within the city's region rather than over neighbouring places.
-const NEIGHBOUR_SKYLINES: Record<(typeof NEIGHBOURS)[number]['id'], string> = {
-  heaven: 'M-44 24 Q-48 12-36 10 Q-34 0-22 4 Q-16 8-17 13 Q-6 10-5 24Z M10 32 Q4 20 17 18 Q22 7 32 13 Q39 14 42 21 Q51 22 49 32Z M-17 35Q-18 25-8 26Q-1 16 7 24Q14 24 11 35Z',
-  exagone: 'M-31 31H31V36H-31Z M-25 16L0 4 25 16Z M-21 17V30 M-11 17V30 M0 17V30 M11 17V30 M21 17V30 M0 4V-9L14-5 0-1',
-  access: 'M-41 13H-21V32H-41Z M-15 13H-5V32H-15Z M8 13H23V32H8Z M28 13H43V32H28Z M-44 38H44 M2 6V43 M-30 7H-11 M21 7H36',
-  omega: 'M-52 15H-30V38H-52Z M-28 22H-14V34H-28Z M-13 9H14V43H-13Z M14 19H31V35H14 M31 12H54V42H31Z M-3 15V37 M4 15V37 M36 20H49 M36 26H49 M36 32H49',
-  empire: 'M-43 32L-39 17-28 21-33 35Z M-25 39L-20 27-9 24-11 41Z M-8 20L1 11 9 23 0 29Z M13 36L25 25 34 31 25 41Z M34 24L39 13 48 20 45 29Z M-52 41L-42 45-34 40 M-4 44L9 39 15 43 M34 43L46 37',
+// Each city has a ground plan and an elevation, like the Leo citadel, not a generic capital marker.
+type NeighbourId = (typeof NEIGHBOURS)[number]['id'];
+
+const CITY_PLANS: Record<NeighbourId, { ground: string; streets: string; roofs: string; detail: string }> = {
+  heaven: {
+    ground: 'M-65 9Q-57-11-34-12L-17-20 20-18 37-8Q65-9 68 13L52 28 7 37-38 30Z',
+    streets: 'M-57 14Q-39 24-19 20L12 24Q39 25 58 11 M-46 6Q-34 14-21 11 M23 10Q41 13 51 3 M-9 27l-5 7m31-7 7 6',
+    roofs: 'M-52 15V4l8-10 8 10v11Z M-34 16V0l5-3v-4h5v4l6 3v16Z M-17 16V1h5v-14Q-12-24 0-30Q12-24 12-13V1h5v15Z M20 15V0l8-12 8 12v15Z M39 14V6l8-11 8 11v8Z',
+    detail: 'M-46 7v5m4-5v5m14-6v8M-5-8v7m10-7v7M-3 16V8Q0 3 3 8v8M27 1v10m4-10v10M0-30v-10m-3 3h6',
+  },
+  exagone: {
+    ground: 'M-57 6l21-29h72L57 6 36 34h-72Z',
+    streets: 'M-47 7l16-22h62l16 22-16 20h-62Z M-35 22h70M-28 28h56m-41 4h26M-52 12l-12 8m116-8 12 8',
+    roofs: 'M-52 16V4l7-5 7 5v12Z M38 16V4l7-5 7 5v12Z M-34 18v-5h4V-1h-4v-5L0-21 34-6v5h-4v14h4v5Z',
+    detail: 'M-28-1h56M-23 0v12m9-12v12m9-12v12m10-12v12m9-12v12m9-12v12M-34 13h68M-44 6v6m88-6v6',
+  },
+  access: {
+    ground: 'M-68-15h45l17-7h48l28 12v32L49 37H-48l-20-13Z',
+    streets: 'M-58-9V27m18-38v43m15-42v45m53-50v50m18-48v44m15-37v30M-64 4h128M-62 22h124M-20 25h42v8h-42Z',
+    roofs: 'M-60 12v-16l7-6 7 6v16Z M-39 12V-8l8-6 8 6v20Z M-17 15V-3h6v-8Q0-25 11-11v8h6v18Z M24 12V-9l9-7 9 7v21Z M48 12v-15l7-6 7 6v15Z',
+    detail: 'M-54-1v9m24-14v14m-5-14v14m67-15v15m5-15v15m18-8v8M-10-3h20M-6 3v9m6-9v9m6-9v9M-14 16h28m-17 9h6',
+  },
+  omega: {
+    ground: 'M-66-14h26l15-12h57l19 11h15v35L49 35h-98L-66 19Z',
+    streets: 'M-58-9h19l16-11h53l17 11h11v25L47 28h-94l-11-12ZM-58 20h116M-53 26h106m-68 5h30',
+    roofs: 'M-52 15v-25l11 6 11-6 9 5v20Z M-22 15V-9h6v-10h8v-9H8v9h8v10h6v24Z M21 15v-18l8-6h6v-16h6v17h6v-23h6v40l-5 6Z',
+    detail: 'M-48 1h22m-22 5h22m-22 5h22M-13-10h26m-26 6h26m-26 6h26m-26 6h26M-5 15V7h10v8M26 3h22m-22 6h22M-2-29v-7m0 1 11-3',
+  },
+  empire: {
+    ground: 'M-53-4l14-17 20 9 8-7 21 3 9-6 17 10 21 1-3 16-10 5 5 12-22 2-17 9-14-6-21 5-11-11-20-3Z',
+    streets: 'M-49 14l17-8 15 13 11-8 15 7 10-11 14 1 19-9M-35-12l7 16m15 17-8 10m35-10 7 9m15-26 13 9',
+    roofs: 'M-48 9l2-13 9-6 9 9-2 14Z M-26 13l1-17 12-3 5 9-3 13Z M-7 12l3-14 7-5 9 6-1 16Z M14 13l3-22 12 3 4 17Z M36 9l2-12 9-6 9 6-2 12Z',
+    detail: 'M-43 1l8 2m12 4 8-2m13-3h7m14-13 2-8m0 1 10 4m-9 13 6 2m13-1h7m-81 19 7-2m45 6 7-3',
+  },
 };
+
+function CityArt({ id, tint, ink }: { id: NeighbourId; tint: readonly number[]; ink: string }) {
+  const { ground, streets, roofs, detail } = CITY_PLANS[id];
+  const color = `rgb(${tint.join(' ')})`;
+  return (
+    <g className="m-city-art" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+      {id === 'heaven' && <g fill="#fff9e6" stroke={ink} strokeWidth=".65" opacity=".8">
+        <path d="M-78 3q0-9 12-9 3-10 15-7 6-9 17-3 11 0 15 10l13 3q6 5-3 8Z" />
+        <path d="M27-12q2-9 13-7 4-9 15-5 8-3 17 4 12 0 15 8Z" />
+      </g>}
+      <path d={ground} transform="translate(2 3)" fill={ink} opacity=".24" />
+      <path d={ground} fill={color} fillOpacity={id === 'empire' ? '.36' : '.68'} stroke={ink} strokeWidth={id === 'omega' ? '2.7' : '1.15'} strokeDasharray={id === 'empire' ? '6 4' : undefined} />
+      <path d={streets} fill="none" stroke={PAPER} strokeWidth="2.6" />
+      <path d={streets} fill="none" stroke={ink} strokeOpacity=".65" strokeWidth=".65" />
+      <path d={roofs} transform="translate(1.7 2)" fill={ink} opacity=".27" />
+      <path d={roofs} fill={id === 'omega' || id === 'empire' ? color : PAPER} stroke={ink} strokeWidth="1.8" />
+      <path d={detail} fill="none" stroke={ink} strokeWidth="1.15" />
+      {id === 'exagone' && <g stroke={ink} strokeWidth=".9">
+        {[-11, 0, 11].map((x, i) => <g key={x} transform={`translate(${x} -20)`}>
+          <path d="M0 0v-15" />
+          <path d="M0-15h8l-2 3 2 3H0Z" fill={['#e8c35f', color, '#bf9be2'][i]} />
+        </g>)}
+      </g>}
+      {id === 'access' && <g fill={ink} opacity=".75">
+        {[-52, -32, 33, 54].map((x) => <circle key={x} cx={x} cy="26" r="2.1" />)}
+      </g>}
+    </g>
+  );
+}
 
 function NeighbourCities() {
   return (
     <g pointerEvents="none" clipPath="url(#m-coast)">
       {NEIGHBOURS.map(({ id, city: [x, y], tint, ink }) => (
         <g key={id} clipPath={`url(#m-r-${id})`}>
-          {id === 'heaven' && (
-            <g fill="#fff6d8" opacity="0.72">
-              <ellipse cx={x - 45} cy={y + 3} rx="42" ry="12" />
-              <ellipse cx={x + 54} cy={y - 19} rx="30" ry="9" />
-              <ellipse cx={x + 39} cy={y + 19} rx="44" ry="11" />
-            </g>
-          )}
-          <path d={NEIGHBOUR_SKYLINES[id]} transform={`translate(${x} ${y})`} fill={`rgb(${tint.join(' ')})`} fillOpacity="0.62" stroke={ink} strokeWidth="1.25" strokeLinejoin="round" />
+          <g data-city-art={id} transform={`translate(${x} ${y})`}>
+            <CityArt id={id} tint={tint} ink={ink} />
+          </g>
         </g>
       ))}
     </g>
@@ -1043,13 +1094,14 @@ function Place({ p, i, on, onKey }: { p: Pin; i: number; on: boolean; onKey: (e:
   const [x, y] = p.pos;
   const [dx, dy, anchor] = p.label;
   const ink = p.ink ?? (p.hostile ? RED : INK);
+  const hasCityArt = NEIGHBOURS.some(({ id }) => id === p.region);
   return (
     <g data-pin={i} className={`bv-map__pin${on ? ' is-on' : ''}`} tabIndex={0} role="button" aria-label={`${p.name}, ${p.tag}: ${p.desc}`} onKeyDown={(e) => onKey(e, p)}>
-      <circle cx={x} cy={y} r="26" fill="transparent" />
-      {on && <path className="m-circled" d={CIRCLED} transform={`translate(${x} ${y})`} pathLength={1} />}
-      <g transform={`translate(${x} ${y})`} className="bv-map__sym">
+      {hasCityArt ? <rect x={x - 60} y={y - 36} width="120" height="70" fill="transparent" /> : <circle cx={x} cy={y} r="26" fill="transparent" />}
+      {on && <path className="m-circled" d={CIRCLED} transform={`translate(${x} ${y})${hasCityArt ? ' scale(2.4 1.65)' : ''}`} pathLength={1} />}
+      {!hasCityArt && <g transform={`translate(${x} ${y})`} className="bv-map__sym">
         <MapSymbol kind={p.kind} hostile={p.hostile} ink={ink} />
-      </g>
+      </g>}
       <text x={x + dx} y={y + dy} textAnchor={anchor} className="bv-map__place" fill={ink} fontSize={p.size}>
         {p.name}
       </text>

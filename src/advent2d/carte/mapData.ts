@@ -177,7 +177,7 @@ export const NEIGHBOURS = [
   { id: 'omega', name: 'Omega Facility', tint: [241, 150, 177], ink: '#99294d', pts: [upperMarch, lowerMarch, omegaEmpireMarch, [488, 143], [478, 116], [493, 88], accessMarch],
     city: at(436, 124), tag: 'Ennemi principal de Faster', desc: 'Un complexe rouge et rose. Omega Facility est le plus grand ennemi de Faster, avec lequel elle partage une longue frontière contestée.' },
   { id: 'empire', name: 'Empire', tint: [245, 180, 110], ink: '#914811', pts: [lowerMarch, southMarch, shore, [357, 270], [384, 249], [410, 224], [421, 204], omegaEmpireMarch],
-    city: at(388, 212), tag: 'Territoire anarchique', desc: 'Un territoire orange et anarchique, sans autorité centrale. Ses quartiers éclatés s’étendent au sud-est de Faster.' },
+    city: at(386, 209), tag: 'Territoire anarchique', desc: 'Un territoire orange et anarchique, sans autorité centrale. Ses quartiers éclatés s’étendent au sud-est de Faster.' },
 ] satisfies (Region & { city: P; tag: string; desc: string })[];
 
 const REGION_SRC: Region[] = [
@@ -307,7 +307,7 @@ export const PINS: Pin[] = [
   { n: 10, name: 'BALLS ??!?', tag: 'Bruyant', note: 'manoir', kind: 'manor', pos: at(92, 224), label: [-16, 5, 'end'], size: 21, region: 'balls', desc: 'Un manoir très bruyant, avec un lac et une powerline à côté.' },
   { n: 11, name: 'Vipe', tag: 'Allié lointain', note: 'repaire', kind: 'town', pos: VIPE_AT, label: [0, 30, 'middle'], size: 24, region: 'vipe', desc: 'Repère secret magique, mais chaotique : VIP millionnaires, expatriés au Sénégal, fumeurs, doomscrolleurs TikTok. Très loin de Brighter, mais en étroite relation avec eux.' },
   ...NEIGHBOURS.map((r, i): Pin => ({
-    n: 12 + i, name: r.name, tag: r.tag, note: '', kind: 'capital', pos: r.city, label: [0, -18, 'middle'],
+    n: 12 + i, name: r.name, tag: r.tag, note: '', kind: 'capital', pos: r.city, label: [0, r.id === 'empire' ? -28 : r.id === 'access' ? -34 : -47, 'middle'],
     size: r.id === 'omega' ? 23 : 21, ink: r.ink, hostile: r.id === 'omega', region: r.id, desc: r.desc,
   })),
 ];
