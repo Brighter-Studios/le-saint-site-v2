@@ -2,7 +2,7 @@
  * The printed part of the map, painted once into pixels: paper, sea depths, shaded relief, forests and the
  * political tints. Everything sharp (coasts, borders, labels) stays vector, on top.
  */
-import { CLEARINGS, COASTS, H, REGIONS, W, type P } from './mapData';
+import { CLEARINGS, COASTS, H, NEIGHBOURS, NORTH_EXTENSION, REGIONS, W, type P } from './mapData';
 
 /** Raster pixels per board unit. */
 export const RELIEF_SCALE = 0.75;
@@ -192,6 +192,10 @@ export function paintRelief(s = RELIEF_SCALE): Relief {
     for (let k = 0; k < n; k++) if (one[k]) region[k] = i + 1;
   });
 
+  const tints = REGIONS.map(({ id, tint }) => {
+    const strength = NEIGHBOURS.some((r) => r.id === id) ? 0.72 : 0.42;
+    return tint.map((c) => 1 - strength * (1 - c / 255));
+  });
   const SNOW = REGIONS.findIndex((r) => r.id === 'faster') + 1;
   const toSea = edt(w, h, (i) => !land[i]);
   const toLand = edt(w, h, (i) => land[i] === 1);
@@ -200,20 +204,21 @@ export function paintRelief(s = RELIEF_SCALE): Relief {
   const forest = new Float32Array(n);
   for (let j = 0; j < h; j++) {
     const by = (j + 0.5) / s;
+    const terrainY = by - NORTH_EXTENSION;
     for (let i = 0; i < w; i++) {
       const bx = (i + 0.5) / s;
       const k = j * w + i;
       const inland = Math.sqrt(toSea[k]) / s;
       const coast = smoothstep(0, 50, inland);
       // The Ardennes rise in the north; the south is lowland.
-      const north = Math.exp(-(((by - 250) / 200) ** 2));
-      const hills = fbm(bx / 230, by / 230, 4, 1);
-      const ridge = north > 0.002 ? ridged(bx / 170 + 40, by / 170, 4, 2) : 0;
+      const north = Math.exp(-(((terrainY - 250) / 200) ** 2));
+      const hills = fbm(bx / 230, terrainY / 230, 4, 1);
+      const ridge = north > 0.002 ? ridged(bx / 170 + 40, terrainY / 170, 4, 2) : 0;
       height[k] = smoothstep(0, 160, inland) * 0.25 + (hills - 0.3) * 0.6 * coast + north * ridge * 0.75 * smoothstep(0, 70, inland);
 
       let clear = 1;
       for (const [cx, cy, r] of CLEARINGS) clear = Math.min(clear, smoothstep(r * 0.8, r * 1.3, Math.hypot(bx - cx, by - cy)));
-      const f = fbm(bx / 110 + 50, by / 110, 3, 7) + north * 0.08;
+      const f = fbm(bx / 110 + 50, terrainY / 110, 3, 7) + north * 0.08;
       forest[k] = smoothstep(0.55, 0.6, f) * smoothstep(6, 18, inland) * clear;
     }
   }
@@ -291,10 +296,10 @@ export function paintRelief(s = RELIEF_SCALE): Relief {
         continue;
       }
       if (reg) {
-        const t = REGIONS[reg - 1].tint;
-        r *= 1 - 0.42 * (1 - t[0] / 255);
-        g *= 1 - 0.42 * (1 - t[1] / 255);
-        b *= 1 - 0.42 * (1 - t[2] / 255);
+        const [tr, tg, tb] = tints[reg - 1];
+        r *= tr;
+        g *= tg;
+        b *= tb;
       }
       const m = shade * paper;
       landPx[k * 4] = r * m;

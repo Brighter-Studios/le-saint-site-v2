@@ -451,6 +451,7 @@
 @media (max-width: 700px) {
   .bv-map__title {
     left: 10px;
+    max-width: calc(100% - 155px);
     padding: 6px 10px;
   }
   .bv-map__title h2 {

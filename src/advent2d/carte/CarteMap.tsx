@@ -17,6 +17,8 @@ import {
   LON_LEFT,
   LON_SPAN,
   MEUSE_LABEL,
+  NEIGHBOURS,
+  NORTH_EXTENSION,
   PINS,
   PORT,
   REGIONS,
@@ -50,8 +52,7 @@ const WATER_INK = '#3f6274';
 
 /* ---------- symbols ---------- */
 
-function MapSymbol({ kind, hostile }: { kind: Kind; hostile?: boolean }) {
-  const ink = hostile ? RED : INK;
+function MapSymbol({ kind, hostile, ink = hostile ? RED : INK }: { kind: Kind; hostile?: boolean; ink?: string }) {
   switch (kind) {
     case 'capital':
       return (
@@ -826,21 +827,23 @@ function Vipe() {
 
 /* ---------- the drawing ---------- */
 
-const SEA_ROUTE = toD(smooth([PORT, [150, 470], [104, 640], [150, 840], [420, 900], [820, 894], [1120, 858], [1300, 790], [VIPE_AT[0] - 40, VIPE_AT[1] + 10]], 6), false);
-const AIR_ROUTE = `M${VIPE_AT[0] + 10},${VIPE_AT[1] - 10} Q${VIPE_AT[0] + 70},${VIPE_AT[1] - 70} ${W},${VIPE_AT[1] - 60}`;
+const seaWaypoints = ([[150, 470], [104, 640], [150, 840], [420, 900], [820, 894], [1120, 858], [1300, 790]] as P[])
+  .map(([x, y]): P => [x, y + NORTH_EXTENSION]);
+const SEA_ROUTE = toD(smooth([PORT, ...seaWaypoints, [VIPE_AT[0] - 40, VIPE_AT[1] + 10]], 6), false);
+const AIR_ROUTE = `M${VIPE_AT[0] + 10},${VIPE_AT[1] + 26} C1390,1120 1500,1165 ${W},1140`;
 const BUNKER = PINS[4].pos;
 const MANOR = PINS[9].pos;
 const TUNNEL = `M${BUNKER[0] - 8},${BUNKER[1]} C${BUNKER[0] - 150},${BUNKER[1] + 30} ${PINS[0].pos[0] + 150},${PINS[0].pos[1] + 120} ${PINS[0].pos[0] + 10},${PINS[0].pos[1] + 12}`;
 const NOISE = [50, 86, 124].map((r, i) => ({ r, d: toD(roughen(Array.from({ length: 10 }, (_, k) => [MANOR[0] + Math.cos((k / 10) * Math.PI * 2) * r, MANOR[1] + Math.sin((k / 10) * Math.PI * 2) * r * 0.82] as P), 0.18, 6)), db: [95, 80, 65][i] }));
-const POWER: P[] = [[462, 858], [450, 812], [436, 766], [422, 722]];
+const POWER: P[] = [[462, 858], [450, 812], [436, 766], [422, 722]].map(([x, y]) => [x, y + NORTH_EXTENSION]);
 const SLOWER_ZONE = toD(roughen(Array.from({ length: 10 }, (_, k) => [PINS[2].pos[0] + Math.cos((k / 10) * Math.PI * 2) * 62, PINS[2].pos[1] + Math.sin((k / 10) * Math.PI * 2) * 50] as P), 0.25, 6));
 const CIRCLED = toD(roughen(Array.from({ length: 9 }, (_, k) => [Math.cos((k / 9) * Math.PI * 2 + 0.3) * 24, Math.sin((k / 9) * Math.PI * 2 + 0.3) * 21] as P), 0.22, 4));
 
 const REGION_LABELS: { t: string; p: P; size: number; ink: string; rot?: number }[] = [
-  { t: 'Brighter', p: [384, 572], size: 34, ink: '#5d48a8' },
-  { t: 'Faster', p: [1052, 556], size: 46, ink: RED },
-  { t: 'Ajax', p: [716, 400], size: 26, ink: '#3d7d3c' },
-  { t: 'Terres brûlées', p: [728, 720], size: 18, ink: '#7a5f45', rot: -5 },
+  { t: 'Brighter', p: [384, 572 + NORTH_EXTENSION], size: 34, ink: '#5d48a8' },
+  { t: 'Faster', p: [1052, 556 + NORTH_EXTENSION], size: 46, ink: RED },
+  { t: 'Ajax', p: [716, 400 + NORTH_EXTENSION], size: 26, ink: '#3d7d3c' },
+  { t: 'Terres brûlées', p: [728, 720 + NORTH_EXTENSION], size: 18, ink: '#7a5f45', rot: -5 },
 ];
 
 const SPOTS: [P, string][] = [
@@ -849,6 +852,34 @@ const SPOTS: [P, string][] = [
   [at(372, 94), '611'],
   [at(60, 200), '212'],
 ];
+
+// Small engraved vignettes, kept within the city's region rather than over neighbouring places.
+const NEIGHBOUR_SKYLINES: Record<(typeof NEIGHBOURS)[number]['id'], string> = {
+  heaven: 'M-44 24 Q-48 12-36 10 Q-34 0-22 4 Q-16 8-17 13 Q-6 10-5 24Z M10 32 Q4 20 17 18 Q22 7 32 13 Q39 14 42 21 Q51 22 49 32Z M-17 35Q-18 25-8 26Q-1 16 7 24Q14 24 11 35Z',
+  exagone: 'M-31 31H31V36H-31Z M-25 16L0 4 25 16Z M-21 17V30 M-11 17V30 M0 17V30 M11 17V30 M21 17V30 M0 4V-9L14-5 0-1',
+  access: 'M-41 13H-21V32H-41Z M-15 13H-5V32H-15Z M8 13H23V32H8Z M28 13H43V32H28Z M-44 38H44 M2 6V43 M-30 7H-11 M21 7H36',
+  omega: 'M-52 15H-30V38H-52Z M-28 22H-14V34H-28Z M-13 9H14V43H-13Z M14 19H31V35H14 M31 12H54V42H31Z M-3 15V37 M4 15V37 M36 20H49 M36 26H49 M36 32H49',
+  empire: 'M-43 32L-39 17-28 21-33 35Z M-25 39L-20 27-9 24-11 41Z M-8 20L1 11 9 23 0 29Z M13 36L25 25 34 31 25 41Z M34 24L39 13 48 20 45 29Z M-52 41L-42 45-34 40 M-4 44L9 39 15 43 M34 43L46 37',
+};
+
+function NeighbourCities() {
+  return (
+    <g pointerEvents="none" clipPath="url(#m-coast)">
+      {NEIGHBOURS.map(({ id, city: [x, y], tint, ink }) => (
+        <g key={id} clipPath={`url(#m-r-${id})`}>
+          {id === 'heaven' && (
+            <g fill="#fff6d8" opacity="0.72">
+              <ellipse cx={x - 45} cy={y + 3} rx="42" ry="12" />
+              <ellipse cx={x + 54} cy={y - 19} rx="30" ry="9" />
+              <ellipse cx={x + 39} cy={y + 19} rx="44" ry="11" />
+            </g>
+          )}
+          <path d={NEIGHBOUR_SKYLINES[id]} transform={`translate(${x} ${y})`} fill={`rgb(${tint.join(' ')})`} fillOpacity="0.62" stroke={ink} strokeWidth="1.25" strokeLinejoin="round" />
+        </g>
+      ))}
+    </g>
+  );
+}
 
 function Drawing({ relief }: { relief: { sea: string; land: string } | null }) {
   const urban = useMemo(
@@ -948,7 +979,7 @@ function Drawing({ relief }: { relief: { sea: string; land: string } | null }) {
       </text>
       <path id="m-air" d={AIR_ROUTE} fill="none" stroke={INK} strokeWidth="0.9" strokeDasharray="2 4" />
       <text className="bv-map__note is-small" fill={INK}>
-        <textPath href="#m-air" startOffset="40%">
+        <textPath href="#m-air" startOffset="24%">
           vers Dakar →
         </textPath>
       </text>
@@ -977,13 +1008,13 @@ function Drawing({ relief }: { relief: { sea: string; land: string } | null }) {
           </text>
         </g>
       ))}
-      <text x="560" y="150" textAnchor="middle" className="bv-map__relief">
+      <text x="560" y={150 + NORTH_EXTENSION} textAnchor="middle" className="bv-map__relief">
         Monts des Ardennes
       </text>
-      <text x="760" y="60" textAnchor="middle" className="bv-map__water">
+      <text x="620" y={54 + NORTH_EXTENSION} textAnchor="middle" className="bv-map__water">
         Mer des Ardennes
       </text>
-      <text x="640" y="972" textAnchor="middle" className="bv-map__water is-big">
+      <text x="640" y={972 + NORTH_EXTENSION} textAnchor="middle" className="bv-map__water is-big">
         Golfe de Mézières
       </text>
       <text transform={`translate(${W - 86} 470) rotate(90)`} textAnchor="middle" className="bv-map__water">
@@ -997,6 +1028,7 @@ function Drawing({ relief }: { relief: { sea: string; land: string } | null }) {
       <Snowfall />
       <BrighterMagic />
       <Vipe />
+      <NeighbourCities />
 
       {REGION_LABELS.map((l) => (
         <text key={l.t} x={l.p[0]} y={l.p[1]} textAnchor="middle" className="bv-map__region-name" fill={l.ink} fontSize={l.size} transform={l.rot ? `rotate(${l.rot} ${l.p[0]} ${l.p[1]})` : undefined}>
@@ -1010,13 +1042,13 @@ function Drawing({ relief }: { relief: { sea: string; land: string } | null }) {
 function Place({ p, i, on, onKey }: { p: Pin; i: number; on: boolean; onKey: (e: ReactKeyboardEvent, p: Pin) => void }) {
   const [x, y] = p.pos;
   const [dx, dy, anchor] = p.label;
-  const ink = p.hostile ? RED : INK;
+  const ink = p.ink ?? (p.hostile ? RED : INK);
   return (
     <g data-pin={i} className={`bv-map__pin${on ? ' is-on' : ''}`} tabIndex={0} role="button" aria-label={`${p.name}, ${p.tag}: ${p.desc}`} onKeyDown={(e) => onKey(e, p)}>
       <circle cx={x} cy={y} r="26" fill="transparent" />
       {on && <path className="m-circled" d={CIRCLED} transform={`translate(${x} ${y})`} pathLength={1} />}
       <g transform={`translate(${x} ${y})`} className="bv-map__sym">
-        <MapSymbol kind={p.kind} hostile={p.hostile} />
+        <MapSymbol kind={p.kind} hostile={p.hostile} ink={ink} />
       </g>
       <text x={x + dx} y={y + dy} textAnchor={anchor} className="bv-map__place" fill={ink} fontSize={p.size}>
         {p.name}
@@ -1116,14 +1148,14 @@ export function TerritoryMap({ onClose, still }: { onClose: () => void; still: b
   );
 
   const reset = useCallback(
-    (ms = 0) => {
+    (ms = 0, whole = false) => {
       const el = svg.current;
       if (!el) return;
       const vw = el.clientWidth;
       const vh = el.clientHeight;
       fit.current = Math.min(vw / W, vh / H) * 0.96;
       // A phone held upright would show a thin strip: start closer, and let the map be dragged.
-      const s = Math.min(Math.max(fit.current, (vh * 0.8) / H), fit.current * 2.6);
+      const s = whole ? fit.current : Math.min(Math.max(fit.current, (vh * 0.8) / H), fit.current * 2.6);
       go(s, W / 2, H / 2, vw / 2, vh / 2, ms);
     },
     [go],
@@ -1394,7 +1426,7 @@ export function TerritoryMap({ onClose, still }: { onClose: () => void; still: b
             <path d="M2.5,8 H13.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
         </button>
-        <button type="button" onClick={() => reset(500)} aria-label="Voir toute la carte">
+        <button type="button" onClick={() => reset(500, true)} aria-label="Voir toute la carte">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
             <path d="M2.5,6 V2.5 H6 M10,2.5 H13.5 V6 M13.5,10 V13.5 H10 M6,13.5 H2.5 V10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
