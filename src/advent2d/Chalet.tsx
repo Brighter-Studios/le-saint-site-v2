@@ -197,7 +197,7 @@ export const Chalet = forwardRef<HTMLElement, Props>(function Chalet({ active, s
           </span>
           <span className="bv-chalet__enter-text">
             <span>Step inside</span>
-            <small>{open ? 'The fire is lit' : 'From Saturday, December 5'}</small>
+            <small>{open ? 'The fire is lit' : 'From Saturday, December 12'}</small>
           </span>
         </button>
       </div>

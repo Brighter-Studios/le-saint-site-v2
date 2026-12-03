@@ -62,6 +62,7 @@
   isolation: isolate;
   outline: none;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: clamp(8px, 2vh, 20px);
   padding: calc(var(--fi) + 60px) calc(var(--fi) + 24px) calc(var(--fi) + 58px);
@@ -368,6 +369,7 @@
 .bv-col__room {
   width: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   transition:
     opacity 0.45s var(--ease-out),
@@ -1232,6 +1234,7 @@
     margin-top: 10px;
   }
   .bv-col__card {
+    translate: 0 56px;
     padding: 16px 18px 14px;
     gap: 10px;
   }
@@ -1310,7 +1313,8 @@
 .bv-reveal {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  /* Above the secret terminal (z-index 10000), which can be open when a piece is found. */
+  z-index: 10020;
   display: grid;
   place-items: center;
   overflow: hidden;

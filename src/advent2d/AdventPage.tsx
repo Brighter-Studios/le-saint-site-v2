@@ -4,7 +4,7 @@ import '@fontsource-variable/montserrat/wght.css';
 import './advent2d.css';
 import './buttons.css';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion, type Variants } from 'motion/react';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMatch, useNavigate } from 'react-router';
 import { type CalendarDay, DAY_COUNT, dayDate, splitDuration } from '../advent/calendar';
 import { useCollection } from '../advent/collection';
@@ -26,6 +26,9 @@ import { SparkleDefs } from './Sparkle';
 import { StarGift } from './StarGift';
 import { Tile, type TileState } from './Tile';
 import { Title } from './Title';
+
+/** The secret room stays out of the main bundle until day 3. */
+const SecretLayer = lazy(() => import('./day3/SecretLayer'));
 
 const BASE = '/advent';
 const COLS = 6;
@@ -188,7 +191,6 @@ function useSectionNav(opts: {
 
 export default function AdventPage() {
   const { calendar, now, online, arrivals, nextLocked } = useCalendar();
-  const { opened, markOpened, markMissed } = useOpened();
   const match = useMatch(`${BASE}/jour/:n`);
   const onChalet = !!useMatch(`${BASE}/chalet`);
   const onCollection = !!useMatch(`${BASE}/collection`);
@@ -200,18 +202,23 @@ export default function AdventPage() {
   const [opening, setOpening] = useState<{ n: number; origin: DOMRect; burst: boolean } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [secret, setSecret] = useState(false);
   const about = useAbout(!!match);
 
   const days = calendar.days;
   // The collection appears with day 2.
   const collectionOpen = !!days[1]?.unlocked;
   const col = useCollection(collectionOpen);
-  const { earnDay } = col;
+  const { earnDay, earnEvent } = col;
+  // Opened doors follow the collector name, once one is set.
+  const { opened, markOpened } = useOpened(col.name);
   const [colFocus, setColFocus] = useState<string | null>(null);
   const section: Section = onChalet ? 'chalet' : onCollection && collectionOpen ? 'collection' : 'calendar';
   const sections = useMemo(() => SECTIONS.filter((s) => s !== 'collection' || collectionOpen), [collectionOpen]);
   const routeN = match?.params.n ? Number(match.params.n) : null;
   const panelDay = routeN && days[routeN - 1]?.unlocked ? days[routeN - 1] : undefined;
+  // The secret room opens with day 3, on the server's word.
+  const secretOpen = !!days[2]?.unlocked;
 
   useEffect(() => {
     const title = document.title;
@@ -226,12 +233,6 @@ export default function AdventPage() {
       document.documentElement.classList.remove('bv-root');
     };
   }, []);
-
-  // Only the server says what is unlocked. A layout effect, so missed doors never flash as ready.
-  const latest = days.reduce((max, d) => (d.unlocked ? Math.max(max, d.n) : max), 0);
-  useLayoutEffect(() => {
-    if (online === true) markMissed(latest);
-  }, [online, latest, markMissed]);
 
   // A deep link to a day that is not open yet goes back to the calendar with a message.
   useEffect(() => {
@@ -301,7 +302,7 @@ export default function AdventPage() {
   const goSection = useCallback((to: Section) => navigate(PATHS[to]), [navigate]);
   // A new piece waits for the day panel to close, then takes the whole screen.
   const reveal = !panelDay && !opening && !menuOpen && !about.shown ? col.reveal : null;
-  useSectionNav({ section, sections, disabled: !!panelDay || opening !== null || menuOpen || about.shown || !!reveal, scroller, go: goSection });
+  useSectionNav({ section, sections, disabled: !!panelDay || opening !== null || menuOpen || about.shown || secret || !!reveal, scroller, go: goSection });
 
   // Focus follows the section, so keyboard users land in the part they now see.
   // Compared with the last section rather than a first-run flag, so StrictMode's double effects do not steal focus.
@@ -458,6 +459,12 @@ export default function AdventPage() {
             />
           )}
         </AnimatePresence>
+
+        {secretOpen && (
+          <Suspense fallback={null}>
+            <SecretLayer active={!panelDay && !opening} still={!motionOn} onOpenChange={setSecret} onEvent={earnEvent} />
+          </Suspense>
+        )}
 
         <AnimatePresence onExitComplete={about.exited}>{about.open && !panelDay && <About key="about" onClose={about.hide} />}</AnimatePresence>
       </motion.div>

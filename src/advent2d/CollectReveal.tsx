@@ -39,7 +39,10 @@ export function CollectReveal({ item, still, unsaved, onSee, onClose }: Props) {
     const previous = document.activeElement as HTMLElement | null;
     const t = setTimeout(() => primary.current?.focus({ preventScroll: true }), still ? 0 : 1800);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Escape') return;
+      // Closes this piece only: an open terminal underneath must not hear the same key.
+      e.preventDefault();
+      onClose();
     };
     document.addEventListener('keydown', onKey);
     return () => {
