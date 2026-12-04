@@ -519,50 +519,79 @@ const LEO = PINS[7].pos;
 const LEO_INK = '#86693f';
 const GOLD = '#d9a63a';
 
-/** The citadel in elevation, as old atlases drew a capital: a keep, two towers and the curtain wall, all broken. */
+/** Tiered elevation: the lower gate still stands, but the royal keep has lost its roof. */
 function Citadel() {
+  const silhouette = 'M-39,15v-23h4v-5h4v5h5v-15h3v-4h3v4h4v-4h3v4h3v25h3v-26l4 4 3-10 4 5 3-3 3 8v22h5v-13l4-4 3 5 3-7 5 7v7h6v-4l4 5v18Z';
   return (
-    <g strokeLinejoin="round">
-      <circle r="30" cy="-6" fill="url(#g-leo-glow)" className="m-leo-glow" />
-      {/* The banner that still flies. */}
-      <path d="M-19,-22 V-38" stroke={INK} strokeWidth="1.1" />
+    <g className="m-leo-citadel" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+      <circle r="42" cy="-7" fill="url(#g-leo-glow)" className="m-leo-glow" />
+      <path d="M-50,18-38,10H37l15 8-11 7h-80Z" fill="#b39a69" fillOpacity=".56" stroke={LEO_INK} strokeWidth="1.1" />
+      <path d="M-44 20h15l4 3h54l4-3h12M-19 19l-4 9m45-9 5 9" fill="none" stroke={LEO_INK} strokeWidth=".85" />
+      <path d={silhouette} transform="translate(3 2)" fill="#6a5139" stroke={INK} strokeWidth="1.6" />
+      <path d={silhouette} fill="#e4d3a8" stroke={INK} strokeWidth="1.4" />
+      <path d="M-26-23h3v-4h3v4h4v-4h3v4h3v25h-16Zm36 6v26H-7v-33l4 4 3-10 4 5 3-3Z" fill="#f3e7cb" stroke={INK} strokeWidth=".8" />
+      <path d="M-19,-26 V-46" stroke={INK} strokeWidth="1.3" />
+      <circle cx="-19" cy="-46" r="1.3" fill={GOLD} stroke={INK} strokeWidth=".7" />
       <g className="m-leo-flag">
-        <path d="M-19,-38 L-6,-36.5 L-9.5,-34 L-5,-31.5 L-12,-31 L-10,-29 L-19,-29.5Z" fill={GOLD} stroke={INK} strokeWidth="0.8" />
-        <circle cx="-14" cy="-33.5" r="1.6" fill={INK} />
+        <path d="M-19-45q6-2 17 1l-4 3 4 3-7 1 4 2-14-1Z" fill={GOLD} stroke={INK} strokeWidth=".8" />
+        <path d="m-15-39 1-3 2 1 2-1 1 3-3 2Z" fill={INK} />
       </g>
-      <g fill={PAPER} stroke={INK} strokeWidth="1.2">
-        {/* Left tower, whole. */}
-        <path d="M-24,10 V-20 H-22.5 V-23 H-20.5 V-20 H-18 V-23 H-16 V-20 H-14 V10Z" />
-        {/* Curtain wall, breached on the right. */}
-        <path d="M-14,10 V-6 H-12 V-8.5 H-10 V-6 H-8 V10Z M6,10 V-4 L8,-1 L10,-5 L12,0 L14,-3 V10Z" />
-        {/* The keep, its crown fallen in. */}
-        <path d="M-8,10 V-21 L-6,-25 L-4,-20 L-1.5,-28 L1,-22 L3.5,-24 L6,-19 V10Z" />
-        {/* Right tower, snapped. */}
-        <path d="M14,10 V-11 L16,-15.5 L18,-10.5 L21,-17 L24,-12 V10Z" />
+      <path d="M-30 15V8q0-3 3-4 3 1 3 4v7M-6 15V6q0-4 6-7 6 3 6 7v9Zm28-28v5h2v-5ZM-19-18v5h2v-5ZM-19-7v5h2v-5ZM-1-18v6h2v-6Zm-4 11v4h2v-4Zm9 0v4h2v-4Z" fill={INK} />
+      <path d="M-8 15V6q0-6 8-9 8 3 8 9v9m-11-3v-6m3 6V3m3 9V6" fill="none" stroke={LEO_INK} strokeWidth="1" />
+      <path d="M-38 2h10m-9 4h6m-7 4h6m8-18h12m-12 8h13m-13 9h11m-2-9v3m-7 3v3m11-6 5-1m18-15h7m-5 5h9m-11 5h14m-12 6h13m-11 4h11m-8-4v4m-5-10v4m-17-24 2 7-3 4m30 3-2 4 1 3m-33-10-4 3 1 3" fill="none" stroke={LEO_INK} strokeWidth=".72" opacity=".8" />
+      <g fill="#697347" stroke="#51613f" strokeWidth=".55">
+        <path d="M-38 15q0-5 4-6-2-5 1-5 5 1 4 5 3 4 2 6ZM26 15q-4-4 0-5-2-5 2-5 3 0 3 5 4-1 5 5Z" />
+        <circle cx="18" cy="12" r="2" /><circle cx="-9" cy="11" r="1.65" />
       </g>
-      <g fill={INK}>
-        <path d="M-3,10 V4.5 Q0,0.5 3,4.5 V10Z" />
-        <rect x="-2.6" y="-14" width="1.6" height="3.2" />
-        <rect x="1" y="-9" width="1.6" height="3.2" />
-        <rect x="-20.5" y="-12" width="1.6" height="3.2" />
-        <rect x="-20.5" y="-3" width="1.6" height="3.2" />
-        <rect x="18" y="-4" width="1.6" height="3.2" />
+      <path d="M-45 16l3-4 4 1 1 3Zm80 0 2-5 4 2 1 3Zm8 0 3-3 4 3Z" fill={PAPER} stroke={LEO_INK} strokeWidth=".9" />
+      <path d="M-46 16h92" stroke={INK} strokeWidth="1.2" />
+    </g>
+  );
+}
+
+const LEO_ROADS = 'M-131,35Q-105,50-81,35T-35,20Q-11,28 0,17 M33,10Q53,0 72,9T134,24 M-79,39Q-88,17-96,0 M88,13Q86,-8 101,-30 M64,14Q69,35 91,53';
+
+/** Landmarks at the scale of the whole kingdom, not just another pin by the keep. */
+function LeoOutskirts({ cx, cy }: { cx: number; cy: number }) {
+  return (
+    <g transform={`translate(${cx} ${cy})`} data-leo-landmarks="" strokeLinejoin="round" strokeLinecap="round">
+      <path d={LEO_ROADS} fill="none" stroke="#f0e2b9" strokeWidth="4" />
+      <path d={LEO_ROADS} fill="none" stroke={LEO_INK} strokeWidth=".95" strokeDasharray="2.4 2" />
+      {/* Broken aqueduct on the north-east ridge. */}
+      <g transform="translate(100 -34)" fill="#d7c299" stroke={LEO_INK} strokeWidth="1.15">
+        <path d="M-29 5Q-4 11 31 5l-8 8h-45Z" fill="#a88a5e" fillOpacity=".32" />
+        <path d="M-26 7v-19h23l3 2 5-3 6 3 6-2 6 2 1 17h-5V1q-4-8-8 0v6H6V1Q2-8-2 1v6h-5V0q-4-9-9 0v7Z" />
+        <path d="M-24-9h19m-19 5h9m11-5h8l6 1m5 1h6m-39 9v3m10-5v4m14-3v5" fill="none" strokeWidth=".7" />
+        <path d="m25 7 3-4 4 2v3Zm-55 0 2-3 3 3Z" />
       </g>
-      {/* Cracks. */}
-      <path d="M-1.5,-28 L-0.5,-21 L-2,-17 M3.5,-24 L3,-18 M21,-17 L20,-10 L21.5,-6" fill="none" stroke={INK} strokeWidth="0.7" />
-      {/* Ivy taking the stones back. */}
-      <g fill="#5f7a3a" opacity="0.9">
-        <circle cx="15" cy="-2" r="2.4" />
-        <circle cx="17.5" cy="1.5" r="2" />
-        <circle cx="22" cy="-6" r="1.8" />
-        <circle cx="-23" cy="4" r="2" />
-        <circle cx="7" cy="5" r="1.6" />
+      {/* Bell tower and low annex to the west. */}
+      <g transform="translate(-94 -5)" stroke={LEO_INK} strokeWidth="1.1">
+        <path d="M-14 3q15-9 30-3l11 9-11 7h-27l-12-5Z" fill="#a88a5e" fillOpacity=".25" />
+        <path d="M-7 9v-19l7-10 7 10V9Zm14 0V-1l8-5 8 5V9Z" fill="#ead9b1" />
+        <path d="M-8-10 0-20l8 10Zm15 9 8-5 8 5Z" fill="#99754f" />
+        <path d="M-2-4v-3q2-3 4 0v3Zm2 13V4m10 3V3m7 4V3m-22-15 4-4" fill="none" />
+        <path d="M0-20v-6m-3 2h6m-25 34h17m21 0h12" fill="none" strokeWidth=".85" />
       </g>
-      {/* Rubble at the foot of the breach. */}
-      <g fill={PAPER} stroke={INK} strokeWidth="0.8">
-        <path d="M9,10 l2,-3 l3,1 l-1,2Z M15,10 l1.5,-2.5 l2.5,0.5 l0,2Z M25,10 l2,-2 l2,2Z M-28,10 l1.5,-2 l2,2Z" />
+      {/* Old market roofs with a well in the square. */}
+      <g transform="translate(-80 42)" stroke={LEO_INK} strokeWidth="1">
+        <path d="m-30 1 14-13 26-4 19 9 5 19-16 9-33 1Z" fill="#bc9e68" fillOpacity=".28" />
+        <path d="M-27 4v-7l10-6 7 5v8Zm17 10V7l9-5 6 3v9Zm20-20 8-6 8 5v7H10Zm9 20V8l7-4 5 3v7Z" fill="#ead9b1" />
+        <path d="m-27-3 10-6 7 5m0 11 9-5 6 3m5-12 8-5 8 5m-7 15 7-4 5 3m-46-10v4m13 7v4m22-9v3" fill="none" />
+        <ellipse cx="9" cy="5" rx="3.3" ry="2.5" fill="#8d9f9b" />
+        <path d="M-22 13q20-9 39 5" fill="none" strokeDasharray="1 2" strokeWidth=".7" />
       </g>
-      <path d="M-30,10 H31" stroke={INK} strokeWidth="1.4" strokeLinecap="round" />
+      {/* Stone bridge across the old moat. */}
+      <g transform="translate(62 10) rotate(8)" stroke={LEO_INK} strokeWidth="1">
+        <path d="M-12 4q12-12 24 0v4l-6-2Q0-3-6 6l-6 2Z" fill="#e5d1a5" />
+        <path d="m-9 3 2 2m4-6 1 4m4-4-1 4m7 0-2 2" fill="none" strokeWidth=".7" />
+      </g>
+      {/* Reclaimed orchard to the south-east. */}
+      <g transform="translate(92 52)" stroke="#747e53" strokeWidth=".9">
+        <path d="M-25 0-15-11 15-12 28-2 21 13-16 16Z" fill="#b2b183" fillOpacity=".35" strokeDasharray="3 2" />
+        {[-14, -5, 4, 13].flatMap((x) => [-4, 5].map((y) => (
+          <path key={`${x}:${y}`} d={`M${x} ${y + 3}v-3m-2 1q-2-3 2-5 4 2 2 5Z`} fill="#86915b" />
+        )))}
+      </g>
     </g>
   );
 }
@@ -602,37 +631,24 @@ function LeoKingdom() {
       } else walls += `M${a[0].toFixed(1)},${a[1].toFixed(1)}L${b[0].toFixed(1)},${b[1].toFixed(1)}`;
     });
     const moat = toD(roughen(Array.from({ length: 22 }, (_, i) => [cx + Math.cos((i / 22) * Math.PI * 2) * 66, cy + Math.sin((i / 22) * Math.PI * 2) * 52] as P), 0.05, 3));
-    const fields = Array.from({ length: 9 }, (_, i) => {
-      const a = (i / 9) * Math.PI * 2 + r() * 0.4;
-      const d = 92 + r() * 26;
-      const x = cx + Math.cos(a) * d;
-      const y = cy + Math.sin(a) * d * 0.72;
-      const w = 18 + r() * 14;
-      const h = 12 + r() * 8;
-      const rot = (a * 180) / Math.PI + 90;
-      const rows = Array.from({ length: Math.floor(w / 4) }, (_, q) => `M${(-w / 2 + 2 + q * 4).toFixed(1)},${(-h / 2 + 1.5).toFixed(1)}v${(h - 3).toFixed(1)}`).join('');
-      return { x, y, w, h, rot, rows };
-    });
     const embers = Array.from({ length: 16 }, () => ({ x: cx + (r() - 0.5) * 40, y: cy - 4 + (r() - 0.5) * 16, d: 5 + r() * 5, l: -r() * 10, w: (r() - 0.5) * 30, s: 0.9 + r() * 1.1 }));
-    return { walls, rubble, moat, fields, embers, town: blocks(cx, cy, 44, 7, 21, 0.2) };
+    return { walls, rubble, moat, embers, town: blocks(cx, cy, 44, 7, 21, 0.2) };
   }, [cx, cy]);
   return (
-    <g className="m-leo" pointerEvents="none">
-      <ellipse cx={cx} cy={cy} rx="128" ry="96" fill="url(#g-leo-ground)" />
-
-      {/* Fields left to grow wild. */}
-      {k.fields.map((f, i) => (
-        <g key={i} transform={`translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) rotate(${f.rot.toFixed(0)})`} opacity="0.55">
-          <rect x={-f.w / 2} y={-f.h / 2} width={f.w} height={f.h} fill="#d9c79a" stroke={LEO_INK} strokeWidth="0.7" strokeDasharray="3 2" />
-          <path d={f.rows} stroke={LEO_INK} strokeWidth="0.6" />
+    <g className="m-leo" data-kingdom-art="leo" pointerEvents="none" aria-hidden="true">
+      <g clipPath="url(#m-coast)">
+        <g clipPath="url(#m-r-leo)">
+          <ellipse cx={cx} cy={cy} rx="146" ry="104" fill="url(#g-leo-ground)" />
+          <LeoOutskirts cx={cx} cy={cy} />
         </g>
-      ))}
+      </g>
 
       {/* The moat, dry in places. */}
-      <path id="m-leo-moat" d={k.moat} fill="none" stroke="#7da3b5" strokeWidth="6" strokeOpacity="0.55" strokeDasharray="46 20 28 34 60 16" />
+      <path d={k.moat} fill="none" stroke="#7da3b5" strokeWidth="6" strokeOpacity="0.55" strokeDasharray="46 20 28 34 60 16" />
       <path d={k.moat} fill="none" stroke={WATER_INK} strokeWidth="0.6" strokeOpacity="0.6" strokeDasharray="2 3" />
-      <text className="bv-map__note is-small" fill={LEO_INK}>
-        <textPath href="#m-leo-moat" startOffset="6%">
+      <path id="m-leo-moat-label" d={`M${cx - 52},${cy + 36}Q${cx},${cy + 72} ${cx + 52},${cy + 36}`} fill="none" />
+      <text className="bv-map__note is-small" fill={LEO_INK} textAnchor="middle">
+        <textPath href="#m-leo-moat-label" startOffset="50%">
           douves asséchées
         </textPath>
       </text>
@@ -660,7 +676,7 @@ function LeoKingdom() {
       {CROWS.map((c, i) => (
         <g key={i} transform={`translate(${cx} ${cy - 18}) scale(1 ${c.ry})`}>
           <g className="m-leo-orbit" style={{ animationDuration: `${c.d}s`, animationDelay: `${c.l}s`, animationDirection: i % 2 ? 'reverse' : 'normal' }}>
-            <g transform={`translate(${c.r} 0) scale(${c.s} ${(c.s / c.ry).toFixed(2)})`}>
+            <g transform={`rotate(${i * 72 - 28}) translate(${c.r} 0) rotate(${28 - i * 72}) scale(${c.s} ${(c.s / c.ry).toFixed(2)})`}>
               <path d="M-5,0 Q-2.5,-3 0,0.6 Q2.5,-3 5,0" fill="none" stroke={INK} strokeWidth="1.3" strokeLinecap="round" className="m-leo-flap" style={{ animationDelay: `${-i * 0.23}s` }} />
             </g>
           </g>

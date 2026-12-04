@@ -182,7 +182,7 @@ export const NEIGHBOURS = [
 
 const REGION_SRC: Region[] = [
   { id: 'g4', name: 'Groupe de pote nº4', tint: [176, 222, 212], ink: '#2c7d72', pts: [[25, 25], [120, 22], [115, 80], [60, 90], [18, 75]] },
-  { id: 'leo', name: 'Leo kingdom', tint: [224, 210, 182], ink: '#86693f', pts: [[120, 22], north, [235, 85], [160, 95], [115, 80]] },
+  { id: 'leo', name: 'Léo Kingdom', tint: [224, 210, 182], ink: '#86693f', pts: [[120, 22], north, [235, 85], [160, 95], [115, 80]] },
   { id: 'brighter', name: 'Brighter', tint: [204, 190, 238], ink: '#5d48a8', pts: [[18, 75], [60, 90], [115, 80], [160, 95], [150, 175], [110, 190], [20, 180]] },
   { id: 'balls', name: 'BALLS', tint: [240, 190, 208], ink: '#a63f6c', pts: [[20, 180], [110, 190], [150, 175], [150, 200], [160, 262], [30, 268]] },
   { id: 'ajax', name: 'Ajax', tint: [190, 220, 166], ink: '#3d7d3c', pts: [[160, 95], [235, 85], [230, 195], [150, 200], [150, 175]] },
@@ -302,7 +302,7 @@ export const PINS: Pin[] = [
   { n: 5, name: 'Débiles Esports', tag: 'Double jeu', note: 'bunker', kind: 'bunker', pos: at(250, 214), label: [14, 5, 'start'], size: 20, region: 'south', desc: 'Bunker secret. Des hauts gradés de Faster y cachent des réfugiés de Brighter et font des affaires, en conflit avec Faster.' },
   { n: 6, name: 'Faster Esports v1', tag: 'Détruit', note: 'site détruit', kind: 'crater', pos: at(284, 241), label: [0, 30, 'middle'], size: 18, region: 'south', desc: 'Bombardé par Faster.' },
   { n: 7, name: 'Faster Esports v2', tag: 'Détruit', note: 'site détruit', kind: 'crater', pos: at(320, 222), label: [16, 5, 'start'], size: 18, region: 'south', desc: 'Bombardé par Faster, lui aussi.' },
-  { n: 8, name: 'Leo kingdom', tag: 'En ruine', note: 'ruines', kind: 'kingdom', pos: at(176, 50), label: [0, 78, 'middle'], size: 21, region: 'leo', desc: 'Un royaume en ruine : la citadelle est éventrée, les douves sont à sec et la vieille ville s’est effondrée. Seule la bannière tient encore.' },
+  { n: 8, name: 'Léo Kingdom', tag: 'En ruine', note: 'ruines', kind: 'kingdom', pos: at(176, 50), label: [0, 78, 'middle'], size: 21, region: 'leo', desc: 'La bannière flotte encore sur le donjon éventré. Autour des douves asséchées subsistent un pont de pierre et les ruines du vieux marché. Les chemins mènent au clocher, à l’aqueduc brisé et au verger repris par la nature.' },
   { n: 9, name: 'Groupe de pote nº4', tag: 'Reconstruction', note: 'en reconstruction', kind: 'village', pos: at(66, 50), label: [0, 28, 'middle'], size: 20, region: 'g4', desc: 'Le plus petit royaume, qui essaie de se reconstruire.' },
   { n: 10, name: 'BALLS ??!?', tag: 'Bruyant', note: 'manoir', kind: 'manor', pos: at(92, 224), label: [-16, 5, 'end'], size: 21, region: 'balls', desc: 'Un manoir très bruyant, avec un lac et une powerline à côté.' },
   { n: 11, name: 'Vipe', tag: 'Allié lointain', note: 'repaire', kind: 'town', pos: VIPE_AT, label: [0, 30, 'middle'], size: 24, region: 'vipe', desc: 'Repère secret magique, mais chaotique : VIP millionnaires, expatriés au Sénégal, fumeurs, doomscrolleurs TikTok. Très loin de Brighter, mais en étroite relation avec eux.' },

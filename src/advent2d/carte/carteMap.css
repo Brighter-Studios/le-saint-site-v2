@@ -807,7 +807,7 @@
 
 /* ---------- Leo kingdom: banner, crows, embers ---------- */
 .bv-map .m-leo-flag {
-  transform-origin: -19px -34px;
+  transform-origin: -19px -42px;
   animation: m-leo-flag 2.8s ease-in-out infinite alternate;
 }
 .bv-map .m-leo-glow {
