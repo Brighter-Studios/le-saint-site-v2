@@ -237,7 +237,7 @@ function ribbon(small: P[], w0: number, w1: number, board = false): string {
   return toD([...left, ...right.reverse()]);
 }
 
-export const LAKE = roughen(ring(...at(128, 243), 30, 14, 10), 0.35, 3);
+export const LAKE = roughen(ring(...at(128, 243), 55, 27, 12), 0.28, 3);
 export const LAKE_D = toD(LAKE);
 
 export const RIVERS = [
@@ -304,7 +304,7 @@ export const PINS: Pin[] = [
   { n: 7, name: 'Faster Esports v2', tag: 'Détruit', note: 'site détruit', kind: 'crater', pos: at(320, 222), label: [16, 5, 'start'], size: 18, region: 'south', desc: 'Bombardé par Faster, lui aussi.' },
   { n: 8, name: 'Léo Kingdom', tag: 'En ruine', note: 'ruines', kind: 'kingdom', pos: at(176, 50), label: [0, 78, 'middle'], size: 21, region: 'leo', desc: 'La bannière flotte encore sur le donjon éventré. Autour des douves asséchées subsistent un pont de pierre et les ruines du vieux marché. Les chemins mènent au clocher, à l’aqueduc brisé et au verger repris par la nature.' },
   { n: 9, name: 'Groupe de pote nº4', tag: 'Reconstruction', note: 'en reconstruction', kind: 'village', pos: at(66, 50), label: [0, 28, 'middle'], size: 20, region: 'g4', desc: 'Le plus petit royaume, qui essaie de se reconstruire.' },
-  { n: 10, name: 'BALLS ??!?', tag: 'Bruyant', note: 'manoir', kind: 'manor', pos: at(92, 224), label: [-16, 5, 'end'], size: 21, region: 'balls', desc: 'Un manoir très bruyant, avec un lac et une powerline à côté.' },
+  { n: 10, name: 'BALLS ??!?', tag: 'Bruyant', note: 'manoir', kind: 'manor', pos: at(92, 224), label: [-34, 5, 'end'], size: 21, region: 'balls', desc: 'Un manoir très bruyant, avec un lac et une powerline à côté.' },
   { n: 11, name: 'Vipe', tag: 'Allié lointain', note: 'repaire', kind: 'town', pos: VIPE_AT, label: [0, 30, 'middle'], size: 24, region: 'vipe', desc: 'Repère secret magique, mais chaotique : VIP millionnaires, expatriés au Sénégal, fumeurs, doomscrolleurs TikTok. Très loin de Brighter, mais en étroite relation avec eux.' },
   ...NEIGHBOURS.map((r, i): Pin => ({
     n: 12 + i, name: r.name, tag: r.tag, note: '', kind: 'capital', pos: r.city, label: [0, r.id === 'empire' ? -28 : r.id === 'access' ? -34 : -47, 'middle'],

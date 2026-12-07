@@ -3,6 +3,7 @@ import '@fontsource-variable/cormorant-garamond/wght.css';
 import '@fontsource-variable/montserrat/wght.css';
 import './advent2d.css';
 import './buttons.css';
+import './stage.css';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion, type Variants } from 'motion/react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMatch, useNavigate } from 'react-router';
@@ -10,6 +11,7 @@ import { type CalendarDay, DAY_COUNT, dayDate, splitDuration } from '../advent/c
 import { useCollection } from '../advent/collection';
 import { loadDay } from '../advent/loadDay';
 import { useCalendar, useOpened } from '../advent/useCalendar';
+import { PAUSED, pauseOf } from '../advent/stage';
 import Counter from '../components/bits/Counter';
 import { About, AboutButton, useAbout } from './About';
 import { AdventMenu } from './AdventMenu';
@@ -36,6 +38,8 @@ const COLS = 6;
 const pad2 = { minDigits: 2, fontSize: '1em', fade: 0.25, intro: false } as const;
 
 function Status({ next, now, open, online }: { next?: CalendarDay; now: number; open: number; online: boolean | null }) {
+  // While paused there is no countdown; only an outage is said.
+  if (PAUSED && online !== false) return null;
   if (online === false) {
     return (
       <p className="bv-status bv-status--off" role="status">
@@ -190,13 +194,16 @@ function useSectionNav(opts: {
 }
 
 export default function AdventPage() {
-  const { calendar, now, online, arrivals, nextLocked } = useCalendar();
+  const { calendar, now, online, arrivals, nextLocked: liveNext } = useCalendar();
+  // While paused, the next door is not counted down.
+  const nextLocked = PAUSED ? undefined : liveNext;
   const match = useMatch(`${BASE}/jour/:n`);
   const onChalet = !!useMatch(`${BASE}/chalet`);
   const onCollection = !!useMatch(`${BASE}/collection`);
   const navigate = useNavigate();
   const reduce = !!useReducedMotion();
-  const { motionOn, toggle: toggleMotion } = useMotionSetting(reduce);
+  // A paused calendar starts still; the visitor's own choice still wins.
+  const { motionOn, toggle: toggleMotion } = useMotionSetting(reduce || PAUSED);
   const slide = useRef<HTMLDivElement>(null);
   useSkipReplay(slide, motionOn);
   const [opening, setOpening] = useState<{ n: number; origin: DOMRect; burst: boolean } | null>(null);
@@ -205,7 +212,11 @@ export default function AdventPage() {
   const [secret, setSecret] = useState(false);
   const about = useAbout(!!match);
 
-  const days = calendar.days;
+  // While paused, the closed days read as locked whatever the server says.
+  const days = useMemo(
+    () => (PAUSED ? calendar.days.map((d) => (pauseOf(d.n) ? { ...d, unlocked: false, ready: false } : d)) : calendar.days),
+    [calendar.days],
+  );
   // The collection appears with day 2.
   const collectionOpen = !!days[1]?.unlocked;
   const col = useCollection(collectionOpen);
@@ -225,12 +236,13 @@ export default function AdventPage() {
     const meta = document.querySelector('meta[name="theme-color"]');
     const color = meta?.getAttribute('content');
     document.title = 'Advent 2026 · Brighter';
-    meta?.setAttribute('content', '#241d47');
+    meta?.setAttribute('content', PAUSED ? '#3a0a16' : '#241d47');
     document.documentElement.classList.add('bv-root');
+    if (PAUSED) document.documentElement.classList.add('bv-paused');
     return () => {
       document.title = title;
       if (color) meta?.setAttribute('content', color);
-      document.documentElement.classList.remove('bv-root');
+      document.documentElement.classList.remove('bv-root', 'bv-paused');
     };
   }, []);
 
@@ -239,7 +251,13 @@ export default function AdventPage() {
     if (routeN === null || online !== true) return;
     const valid = Number.isInteger(routeN) && routeN >= 1 && routeN <= DAY_COUNT;
     if (!valid || !days[routeN - 1]?.unlocked) {
-      setNotice(valid ? `Gift ${routeN} is not available yet.` : "This gift doesn't exist.");
+      setNotice(
+        !valid
+          ? "This gift doesn't exist."
+          : PAUSED && pauseOf(routeN)
+            ? 'The calendar is temporarily unavailable.'
+            : `Gift ${routeN} is not available yet.`,
+      );
       navigate(`${BASE}/`, { replace: true });
     } else {
       markOpened(routeN);
@@ -339,6 +357,7 @@ export default function AdventPage() {
           <Hills moving={alive} />
           <Frost />
           <Frame />
+          {PAUSED && <div className="bv-stage-tint" aria-hidden="true" />}
           <div className="bv-tools">
             {collectionOpen && (
               <button type="button" className="bv-col-btn" onClick={() => goSection('collection')}>
@@ -358,6 +377,12 @@ export default function AdventPage() {
           <motion.div ref={scroller} className="bv-scroll">
             <main className="bv-main" id="contenu">
               <Title />
+              {PAUSED && (
+                <p className="bv-stage-banner" role="status">
+                  <strong>Maintenance</strong>
+                  <span>Le calendrier est temporairement indisponible.</span>
+                </p>
+              )}
               <ol className="bv-grid" aria-label="Les 24 portes de l'avent">
                 {days.slice(0, 24).map((d, i) => (
                   <Tile
@@ -462,7 +487,7 @@ export default function AdventPage() {
 
         {secretOpen && (
           <Suspense fallback={null}>
-            <SecretLayer active={!panelDay && !opening} still={!motionOn} onOpenChange={setSecret} onEvent={earnEvent} />
+            <SecretLayer active={!opening} still={!motionOn} onOpenChange={setSecret} onEvent={earnEvent} />
           </Suspense>
         )}
 

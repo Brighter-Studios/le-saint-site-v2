@@ -1,0 +1,167 @@
+/*
+ * Day 5, the gold door: gold silk (goldSilk.ts) fills the glass, in every state, paused or not.
+ * Its opening keeps the same door (Opening.tsx) and its note sits on the same gold, darker.
+ */
+
+.bv-gold-gl {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s ease-out;
+}
+.bv-gold-gl.is-ready {
+  opacity: 1;
+}
+
+.bv-tile__gold {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(160deg, #f2c46a, #b87424);
+}
+/* Doubled class: the gold wins over every state's glass (ready, next, special, unavailable, opened). */
+.bv-tile.bv-tile--gold.bv-tile--gold .bv-tile__glass {
+  border-color: rgb(255 228 160 / 0.95);
+  background: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 248 220 / 0.8),
+    0 12px 30px -14px rgb(40 18 0 / 0.75),
+    0 0 34px -4px rgb(255 190 70 / 0.75);
+}
+/* The glass's own frame and its sweep go above the gold. */
+.bv-tile--gold .bv-tile__glass {
+  z-index: 1;
+}
+.bv-tile--gold .bv-tile__aurora {
+  display: none;
+}
+.bv-tile--gold .bv-tile__num {
+  color: #fffaf0;
+  text-shadow:
+    0 0 18px rgb(255 214 120 / 0.9),
+    0 2px 3px rgb(90 44 0 / 0.75);
+}
+.bv-tile--gold .bv-tile__cue,
+.bv-tile--gold .bv-tile__cue--unavailable {
+  color: #fff8e6;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgb(80 36 0 / 0.85);
+}
+.bv-tile--gold .bv-tile__spark {
+  filter: sepia(1) saturate(3) hue-rotate(-12deg) brightness(1.15);
+}
+.bv-cell:has(.bv-tile--gold) .bv-hint {
+  color: #ffd98a;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bv-tile.bv-tile--gold.bv-tile--gold.bv-tile--gold:hover .bv-tile__glass {
+    border-color: #fff3cc;
+    box-shadow:
+      inset 0 1px 0 rgb(255 250 230 / 0.9),
+      0 18px 36px -14px rgb(40 18 0 / 0.8),
+      0 0 46px 0 rgb(255 200 80 / 0.85);
+  }
+}
+
+/* The note of day 5: the same gold, darker, behind the whole panel. */
+.bv-panel--gold {
+  background: #2a1606;
+  box-shadow:
+    0 0 0 1px rgb(255 214 130 / 0.55),
+    0 40px 100px -24px rgb(10 4 0 / 0.9),
+    0 0 90px -20px rgb(255 180 60 / 0.55);
+}
+.bv-panel__gold {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.bv-panel--gold .bv-panel__inner {
+  position: relative;
+  z-index: 1;
+}
+.bv-panel--gold .bv-panel__sky {
+  opacity: 0;
+}
+.bv-panel--gold .bv-panel__head {
+  border-bottom-color: rgb(255 214 130 / 0.28);
+  background: radial-gradient(60% 140% at 8% 50%, rgb(255 200 90 / 0.22), transparent 70%);
+}
+
+/* The opening of day 5 lifts the same gold door; the screen behind turns to gold (day5/openingGold.ts). */
+.bv-opening--gold .bv-opening__veil {
+  background: radial-gradient(circle at 50% 50%, rgb(120 70 20 / 0.6), rgb(30 14 2 / 0.94) 50%, rgb(12 5 0 / 0.98));
+}
+.bv-opening__goldsky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.bv-opening__gold {
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(160deg, #f2c46a, #b87424);
+}
+.bv-opening--gold .bv-opening__halo {
+  box-shadow:
+    0 0 50px 8px rgb(255 220 130 / 0.9),
+    0 0 160px 44px rgb(255 170 50 / 0.65);
+}
+.bv-opening--gold .bv-opening__glass {
+  border: 1.5px solid rgb(255 236 180 / 0.95);
+  background: radial-gradient(70% 80% at 50% 50%, rgb(255 236 170 / calc(0.45 * var(--charge))), transparent 75%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 250 225 / 0.85),
+    inset 0 0 50px rgb(255 214 120 / calc(0.25 + 0.5 * var(--charge)));
+}
+.bv-opening--gold .bv-opening__num {
+  color: #fffaf0;
+  text-shadow:
+    0 0 22px rgb(255 214 120 / 0.95),
+    0 3px 4px rgb(90 44 0 / 0.7);
+}
+.bv-opening--gold .bv-opening__white {
+  background: radial-gradient(closest-side, #fff 45%, #ffeab0);
+  box-shadow: 0 0 90px 30px rgb(255 214 110 / 0.95);
+}
+
+/* Not opened yet: the same gold, a warmer frame, gold waves and a gold "Open" tag. */
+.bv-tile.bv-tile--gold.bv-tile--gold:not(.bv-tile--opened) .bv-tile__glass {
+  border-color: #fff0c0;
+  box-shadow:
+    inset 0 1px 0 rgb(255 250 230 / 0.9),
+    inset 0 -20px 30px -18px rgb(255 230 160 / 0.7),
+    0 12px 30px -14px rgb(40 18 0 / 0.75),
+    0 0 40px 0 rgb(255 196 70 / 0.8);
+}
+.bv-tile--gold .bv-tile__wave {
+  border-color: rgb(255 236 170 / 0.95);
+  box-shadow:
+    0 0 14px rgb(255 190 70 / 0.85),
+    inset 0 0 10px rgb(255 190 70 / 0.6);
+}
+.bv-tile--gold.bv-tile--ready .bv-tile__cue {
+  background: linear-gradient(160deg, #fff3c8, #ffc94d);
+  box-shadow: 0 0 14px rgb(255 196 70 / 0.9);
+  color: #4a2600;
+  text-shadow: none;
+}
+.bv-tile--gold .bv-wrap__band {
+  background: linear-gradient(90deg, #c98a1e, #fff4cc 32%, #ffd87a 62%, #b97818);
+  box-shadow: 0 0 10px rgb(255 200 90 / 0.75);
+}
+.bv-tile--gold .bv-wrap__bow {
+  filter: drop-shadow(0 2px 4px rgb(60 30 0 / 0.5)) sepia(1) saturate(2.5) hue-rotate(-10deg);
+}
+.bv-tile--gold.is-refused .bv-tile__glass {
+  animation: none;
+}

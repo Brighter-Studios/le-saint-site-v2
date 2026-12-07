@@ -9,12 +9,15 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // Day 3's secret room is served from its own folder, which nginx keeps closed until day 3 (deploy/day3-gate.conf).
+        // Day 5's opening (the token) likewise sits in assets/day5/ (deploy/day5-gate.conf).
         // The map (src/advent2d/carte/) likewise sits in assets/carte/, closed until it is unlocked (deploy/carte-gate.conf).
         // Its page (CartePage) stays public: it is what says the map is locked.
         chunkFileNames: (c) =>
           c.moduleIds.length && c.moduleIds.every((id) => id.includes('/src/advent2d/day3/'))
             ? 'assets/day3/[name]-[hash].js'
-            : c.moduleIds.length && c.moduleIds.every((id) => id.includes('/src/advent2d/carte/') && !id.includes('CartePage'))
+            : c.moduleIds.length && c.moduleIds.every((id) => id.includes('/src/advent2d/day5/'))
+              ? 'assets/day5/[name]-[hash].js'
+              : c.moduleIds.length && c.moduleIds.every((id) => id.includes('/src/advent2d/carte/') && !id.includes('CartePage'))
               ? 'assets/carte/[name]-[hash].js'
               : 'assets/[name]-[hash].js',
         assetFileNames: (a) =>
@@ -22,7 +25,9 @@ export default defineConfig({
             ? 'assets/carte/[name]-[hash][extname]'
             : a.originalFileNames?.some((f) => f.includes('src/advent2d/day3/')) || a.names?.some((n) => /^(SecretLayer|SecretRoom|secretRoom)/.test(n))
             ? 'assets/day3/[name]-[hash][extname]'
-            : 'assets/[name]-[hash][extname]',
+            : a.originalFileNames?.some((f) => f.includes('src/advent2d/day5/'))
+              ? 'assets/day5/[name]-[hash][extname]'
+              : 'assets/[name]-[hash][extname]',
       },
     },
   },

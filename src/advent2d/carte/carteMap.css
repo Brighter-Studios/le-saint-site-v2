@@ -358,7 +358,6 @@
   width: min(380px, calc(100vw - 32px));
   padding: 14px 52px 16px 18px;
   border: 1px solid var(--rule);
-  border-left: 4px solid var(--c);
   border-radius: 4px;
   background: var(--paper-hi);
   box-shadow: 0 14px 44px rgb(0 0 0 / 50%);

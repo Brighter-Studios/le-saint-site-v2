@@ -197,6 +197,8 @@ export function paintRelief(s = RELIEF_SCALE): Relief {
     return tint.map((c) => 1 - strength * (1 - c / 255));
   });
   const SNOW = REGIONS.findIndex((r) => r.id === 'faster') + 1;
+  const BALLS = REGIONS.findIndex((r) => r.id === 'balls') + 1;
+  const BRIGHTER = REGIONS.findIndex((r) => r.id === 'brighter') + 1;
   const toSea = edt(w, h, (i) => !land[i]);
   const toLand = edt(w, h, (i) => land[i] === 1);
 
@@ -215,11 +217,17 @@ export function paintRelief(s = RELIEF_SCALE): Relief {
       const hills = fbm(bx / 230, terrainY / 230, 4, 1);
       const ridge = north > 0.002 ? ridged(bx / 170 + 40, terrainY / 170, 4, 2) : 0;
       height[k] = smoothstep(0, 160, inland) * 0.25 + (hills - 0.3) * 0.6 * coast + north * ridge * 0.75 * smoothstep(0, 70, inland);
+      if (region[k] === BALLS) {
+        const coastalHills = (1 - smoothstep(35, 115, inland)) * smoothstep(2, 18, inland);
+        height[k] += coastalHills * ridged(bx / 55, by / 55, 3, 43) * 0.55;
+      }
 
       let clear = 1;
       for (const [cx, cy, r] of CLEARINGS) clear = Math.min(clear, smoothstep(r * 0.8, r * 1.3, Math.hypot(bx - cx, by - cy)));
       const f = fbm(bx / 110 + 50, terrainY / 110, 3, 7) + north * 0.08;
       forest[k] = smoothstep(0.55, 0.6, f) * smoothstep(6, 18, inland) * clear;
+      if (region[k] === BALLS) forest[k] = (0.78 + 0.22 * fbm(bx / 35, by / 35, 3, 21)) * clear * smoothstep(45, 115, inland);
+      if (region[k] === BRIGHTER) forest[k] = smoothstep(0.38, 0.56, fbm(bx / 100 + 14, by / 100, 4, 83)) * clear * smoothstep(8, 30, inland);
     }
   }
 
@@ -277,6 +285,32 @@ export function paintRelief(s = RELIEF_SCALE): Relief {
         b *= 1 - fo * (1 - (170 / 255) * dot);
       }
       const reg = region[k];
+      if (reg === BRIGHTER) {
+        const biome = fbm(bx / 115 + 32, by / 115, 3, 94);
+        const meadow = smoothstep(0.38, 0.58, biome) * (1 - forest[k]);
+        r = r * (1 - meadow * 0.55) + 188 * meadow * 0.55;
+        g = g * (1 - meadow * 0.55) + 180 * meadow * 0.55;
+        b = b * (1 - meadow * 0.55) + 216 * meadow * 0.55;
+        const wetland = (1 - smoothstep(0.34, 0.46, biome)) * (1 - forest[k]) * 0.65;
+        r = r * (1 - wetland) + 145 * wetland;
+        g = g * (1 - wetland) + 193 * wetland;
+        b = b * (1 - wetland) + 190 * wetland;
+        const canopy = forest[k] * (0.72 + 0.2 * fbm(bx / 20, by / 20, 3, 103));
+        r = r * (1 - canopy) + 68 * canopy;
+        g = g * (1 - canopy) + 118 * canopy;
+        b = b * (1 - canopy) + 166 * canopy;
+      }
+      if (reg === BALLS) {
+        const canopy = forest[k] * (0.72 + 0.28 * fbm(bx / 18, by / 18, 3, 32));
+        r = r * (1 - canopy) + 77 * canopy;
+        g = g * (1 - canopy) + 112 * canopy;
+        b = b * (1 - canopy) + 70 * canopy;
+        const inland = Math.sqrt(toSea[k]) / s;
+        const beach = (1 - smoothstep(3, 14, inland)) * smoothstep(0.35, 0.55, fbm(bx / 85, by / 85, 3, 61));
+        r = r * (1 - beach) + 223 * beach;
+        g = g * (1 - beach) + 207 * beach;
+        b = b * (1 - beach) + 166 * beach;
+      }
       if (reg && reg === SNOW) {
         // Faster lies under snow: white where the light hits, blue in the shadows, broken by a few dark patches.
         const lit = smoothstep(0.7, 1.08, shade);

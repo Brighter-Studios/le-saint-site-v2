@@ -124,7 +124,23 @@ const ROOT: Dir = {
         {
           kind: 'dir',
           name: 'targets',
-          children: ['Enzo-Mrzone.txt', 'xelox.txt', 'arron.txt', 'sana.txt'].map(gatekept),
+          children: [
+            ...['Enzo-Mrzone.txt', 'xelox.txt', 'arron.txt'].map(gatekept),
+            {
+              kind: 'file', name: 'sana.txt', size: '1.1K',
+              async open(t, how) {
+                if (how === 'run') return void t.push('err', 'bash: ./sana.txt: Permission denied');
+                try {
+                  const response = await fetch('/api/advent/days/4/sana.txt', { cache: 'no-store' });
+                  if (response.status === 404) return void t.push('dim', 'il sera débloqué un autre jour.');
+                  if (!response.ok) throw new Error();
+                  t.push('line', await response.text());
+                } catch {
+                  t.push('err', 'sana.txt: impossible de lire le fichier.');
+                }
+              },
+            },
+          ],
         },
       ],
     },
@@ -161,13 +177,13 @@ const ROOT: Dir = {
       children: [
         {
           kind: 'file',
-          name: 'RIB-Brighter-Studios.pdf',
+          name: 'RIB-20041-01005-00000000001-41.pdf',
           size: '88K',
           open(t) {
             // Opened right away, while the browser still counts it as the visitor's own click.
             t.event('rib');
             window.open(KOFI, '_blank', 'noopener');
-            t.push('dim', 'opening RIB-Brighter-Studios.pdf ... redirecting');
+            t.push('dim', 'opening RIB-20041-01005-00000000001-41.pdf ... redirecting');
             t.push(
               'ok',
               '',

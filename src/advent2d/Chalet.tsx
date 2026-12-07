@@ -1,6 +1,7 @@
 import { motion, type Variants } from 'motion/react';
 import { type CSSProperties, forwardRef, useEffect, useRef, useState } from 'react';
 import { splitDuration } from '../advent/calendar';
+import { PAUSED } from '../advent/stage';
 import Counter from '../components/bits/Counter';
 import chaletLg from './assets/chalet-placeholder.webp';
 import chaletSm from './assets/chalet-placeholder-sm.webp';
@@ -161,7 +162,9 @@ export const Chalet = forwardRef<HTMLElement, Props>(function Chalet({ active, s
           A familiar place. Coming soon
         </p>
 
-        {open ? (
+        {PAUSED ? (
+          <p className="bv-stage-note">Temporairement indisponible</p>
+        ) : open ? (
           <p className="bv-chalet__opened">The door is open</p>
         ) : (
           <div className="bv-chalet__clock" role="timer" aria-live="off">

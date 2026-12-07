@@ -92,6 +92,40 @@ function store(opened: number[]) {
   }
 }
 
+const RECLOSED_KEY = 'bb-advent-2026-reclosed';
+
+/** Days named by `?refermer=5`, `?refermer=5,6` or `?refermer5`. */
+function reclosedFromUrl(): number[] {
+  const days: number[] = [];
+  for (const [key, value] of new URLSearchParams(location.search)) {
+    const m = /^refermer(\d+)?$/.exec(key);
+    if (!m) continue;
+    for (const part of [m[1] ?? '', ...value.split(',')]) {
+      const n = Number(part);
+      if (part && Number.isInteger(n) && n >= 1 && n <= 25) days.push(n);
+    }
+  }
+  return days;
+}
+
+function readReclosed(): number[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECLOSED_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function storeReclosed(days: number[]) {
+  try {
+    if (days.length) localStorage.setItem(RECLOSED_KEY, JSON.stringify(days));
+    else localStorage.removeItem(RECLOSED_KEY);
+  } catch {
+    /* private mode */
+  }
+}
+
 const union = (prev: number[], extra: number[]) => {
   const missing = extra.filter((n) => !prev.includes(n));
   return missing.length ? [...prev, ...missing] : prev;
@@ -102,12 +136,14 @@ const union = (prev: number[], extra: number[]) => {
  * the opened doors are kept under that name on the server, so they follow it to other devices.
  */
 export function useOpened(name: string | null) {
-  // `?refermer=2` closes a door again in this browser, so its opening can be played once more.
+  // `?refermer=5` (or `?refermer5`) closes a door again in this browser, so its opening can be played once more.
   const [opened, setOpened] = useState<number[]>(() => {
     const list = readStored();
-    const again = Number(new URLSearchParams(location.search).get('refermer'));
-    if (!list.includes(again)) return list;
-    const kept = list.filter((n) => n !== again);
+    const again = reclosedFromUrl();
+    if (!again.length) return list;
+    const closed = new Set([...readReclosed(), ...again]);
+    storeReclosed([...closed]);
+    const kept = list.filter((n) => !closed.has(n));
     store(kept);
     return kept;
   });
@@ -115,6 +151,7 @@ export function useOpened(name: string | null) {
   const markOpened = useCallback((n: number) => {
     setOpened((prev) => {
       if (prev.includes(n)) return prev;
+      storeReclosed(readReclosed().filter((d) => d !== n));
       const next = [...prev, n];
       store(next);
       return next;
@@ -133,7 +170,9 @@ export function useOpened(name: string | null) {
       .then((data: { days: number[] }) => {
         if (!alive) return;
         setOpened((prev) => {
-          const next = union(prev, data.days);
+          // A door closed again stays closed here until it is opened again, whatever the server remembers.
+          const closed = readReclosed();
+          const next = union(prev, data.days.filter((d) => !closed.includes(d)));
           if (next !== prev) store(next);
           return next;
         });

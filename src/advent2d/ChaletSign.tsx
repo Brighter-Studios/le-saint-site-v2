@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import { splitDuration } from '../advent/calendar';
+import { PAUSED } from '../advent/stage';
 import gift from './assets/gift-box.webp';
 import { CHALET_OPENS_AT } from './chaletFx';
 
@@ -12,14 +13,16 @@ export const ChaletSign = forwardRef<HTMLButtonElement, { now: number; onGo: () 
   const left = CHALET_OPENS_AT - now;
   const open = left <= 0;
   const { d, h, m, s } = splitDuration(left);
-  const label = open
-    ? 'The Chalet is open. Go down to the chalet'
-    : `The Chalet opens in ${d} days, ${h} hours and ${m} minutes. Go down to the chalet`;
+  const label = PAUSED
+    ? 'The Chalet is unavailable for now. Go down to the chalet'
+    : open
+      ? 'The Chalet is open. Go down to the chalet'
+      : `The Chalet opens in ${d} days, ${h} hours and ${m} minutes. Go down to the chalet`;
 
   return (
     <button ref={ref} type="button" className="bv-house" onClick={onGo} aria-label={label}>
       <span className="bv-house__clock" aria-hidden="true">
-        {open ? (
+        {PAUSED ? null : open ? (
           'Open'
         ) : (
           <>

@@ -977,6 +977,7 @@ function Drawing({ relief }: { relief: { sea: string; land: string } | null }) {
         <path d={RIVERS.join('')} fill="#7da3b5" />
       </g>
       <path d={LAKE_D} fill="#c3d9dc" stroke={WATER_INK} strokeWidth="0.9" />
+      <text x={at(128, 243)[0]} y={at(128, 243)[1] + 4} textAnchor="middle" className="bv-map__water is-small">Lac des Balls</text>
 
       <BrighterAura />
       <path d={urban.brighter} fill="#4a3796" opacity="0.6" />
@@ -1116,7 +1117,18 @@ function Place({ p, i, on, onKey }: { p: Pin; i: number; on: boolean; onKey: (e:
       {hasCityArt ? <rect x={x - 60} y={y - 36} width="120" height="70" fill="transparent" /> : <circle cx={x} cy={y} r="26" fill="transparent" />}
       {on && <path className="m-circled" d={CIRCLED} transform={`translate(${x} ${y})${hasCityArt ? ' scale(2.4 1.65)' : ''}`} pathLength={1} />}
       {!hasCityArt && <g transform={`translate(${x} ${y})`} className="bv-map__sym">
-        <MapSymbol kind={p.kind} hostile={p.hostile} ink={ink} />
+        {p.n === 10 ? (
+          <g stroke={INK} strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round">
+            <path d="M-23,12 H23 M-19,11 V-3 H19 V11Z" fill={PAPER} />
+            <path d="M-22,-3 L-17,-10 H17 L22,-3Z" fill="#a63f6c" />
+            <path d="M-9,11 V-10 L0,-18 L9,-10 V11Z" fill={PAPER} />
+            <path d="M-11,-10 L0,-21 L11,-10Z" fill="#a63f6c" />
+            <path d="M-15,-9 V-16 H-12 V-9 M12,-9 V-16 H15 V-9" fill={PAPER} />
+            <path d="M-17,1 H-13 V5 H-17Z M13,1 H17 V5 H13Z M-2,-10 H2 V-6 H-2Z" fill="#a63f6c" />
+            <path d="M-3,11 V4 Q0,0 3,4 V11Z" fill={INK} />
+            <path d="M-27,6 Q-31,1 -27,-4 M27,6 Q31,1 27,-4" fill="none" stroke="#a63f6c" />
+          </g>
+        ) : <MapSymbol kind={p.kind} hostile={p.hostile} ink={ink} />}
       </g>}
       <text x={x + dx} y={y + dy} textAnchor={anchor} className="bv-map__place" fill={ink} fontSize={p.size}>
         {p.name}

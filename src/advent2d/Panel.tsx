@@ -5,7 +5,8 @@ import { loadDay } from '../advent/loadDay';
 import type { DayProps } from '../kit/api';
 import { AsciiRain } from './AsciiRain';
 import { Sparkle } from './Sparkle';
-import { TileFace } from './Tile';
+import { GoldSilk } from './TileGold';
+import { GOLD_DAY, TileFace } from './Tile';
 
 type Load = { status: 'loading' } | { status: 'ready'; Day: ComponentType<DayProps> } | { status: 'error' } | { status: 'empty' };
 
@@ -131,7 +132,7 @@ export function Panel({ day, prev, next, burst, onClose, onGo }: Props) {
       <motion.div
         ref={panelRef}
         layoutId={reduce ? undefined : `bv-gift-${day.n}`}
-        className={`bv-panel${big ? ' bv-panel--star' : ''}`}
+        className={`bv-panel${big ? ' bv-panel--star' : ''}${day.n === GOLD_DAY ? ' bv-panel--gold' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="bv-panel-title"
@@ -145,6 +146,11 @@ export function Panel({ day, prev, next, burst, onClose, onGo }: Props) {
             : { type: 'spring', stiffness: 190, damping: 26, mass: 0.9 }
         }
       >
+        {day.n === GOLD_DAY && (
+          <div className="bv-panel__gold" aria-hidden="true">
+            <GoldSilk light={0.42} />
+          </div>
+        )}
         {day.n === 3 && (
           <div className="bv-panel__hack" aria-hidden="true">
             <AsciiRain size={14} />

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Maintenance · Brighter Builds</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid; place-items: center; padding: 1.5rem; box-sizing: border-box;
+    background: radial-gradient(80% 60% at 50% 30%, #2a1f6e, #0b0820 70%);
+    color: #f3f0ff; font: 400 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center;
+  }
+  main { max-width: 32rem; }
+  h1 { margin: 0 0 .6rem; font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.1; }
+  p { margin: 0; color: rgb(243 240 255 / .75); text-wrap: pretty; }
+  .glow { width: 72px; height: 72px; margin: 0 auto 1.4rem; border-radius: 50%;
+    background: radial-gradient(circle, #ffd76a, #ff9f2e 45%, transparent 70%); filter: blur(2px);
+    animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.15); opacity: .7; } }
+  @media (prefers-reduced-motion: reduce) { .glow { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="glow" aria-hidden="true"></div>
+  <h1>Site en maintenance</h1>
+  <p>Brighter Builds revient très vite. Le calendrier de l'Avent et tes cases ouvertes t'attendent.</p>
+</main>
+</body>
+</html>

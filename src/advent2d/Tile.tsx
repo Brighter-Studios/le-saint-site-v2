@@ -1,12 +1,15 @@
 import { motion } from 'motion/react';
 import { type CSSProperties, type PointerEvent, memo, useState } from 'react';
 import { type CalendarDay, dayDate, humanWait } from '../advent/calendar';
+import { pauseOf } from '../advent/stage';
 import { rng } from '../scene/rand';
 import { GIFT_DAYS } from './giftDays';
 import { GiftWrap } from './GiftWrap';
 import './ready.css';
+import './gold.css';
 import { AsciiRain } from './AsciiRain';
 import { TileNebula } from './TileNebula';
+import { GoldSilk } from './TileGold';
 import { Sparkle } from './Sparkle';
 
 export type TileState = 'locked' | 'ready' | 'opened';
@@ -44,14 +47,29 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
   const eve = day.n === 24;
   const special = state === 'ready' || eve;
 
+  // While the calendar is paused, a closed day has no countdown: the red ones say so, the others are only greyed.
+  const pause = state === 'locked' ? pauseOf(day.n) : null;
   const label =
     state === 'locked'
-      ? `${dayDate(day)}, closed, opens ${humanWait(wait)}`
+      ? pause === 'unavailable'
+        ? `${dayDate(day)}, unavailable`
+        : pause === 'waiting'
+          ? `${dayDate(day)}, closed`
+          : `${dayDate(day)}, closed, opens ${humanWait(wait)}`
       : state === 'ready'
         ? `${dayDate(day)}, ready to open`
         : `${dayDate(day)}, already opened${day.title ? ` : ${day.title}` : ''}`;
   const hint =
-    state === 'locked' ? humanWait(wait) : state === 'ready' ? 'Open gift' : (day.title ?? dayDate(day));
+    state === 'locked'
+      ? pause === 'unavailable'
+        ? 'Indisponible'
+        : pause === 'waiting'
+          ? dayDate(day)
+          : humanWait(wait)
+      : state === 'ready'
+        ? 'Open gift'
+        : (day.title ?? dayDate(day));
+  const glow = pause === 'unavailable' ? { ...glowFor(day.n), '--ga': '#ff4d63', '--gb': '#a30c2c' } : glowFor(day.n);
 
   const onClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (state === 'locked') {
@@ -77,12 +95,15 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
     opening && 'is-opening',
     arrived && 'is-arriving',
     refused && 'is-refused',
+    pause === 'unavailable' && 'bv-tile--unavailable',
+    pause === 'waiting' && 'bv-tile--waiting',
+    day.n === GOLD_DAY && 'bv-tile--gold',
   ]
     .filter(Boolean)
     .join(' ');
 
   return (
-    <li className="bv-cell" style={{ '--o': order, ...glowFor(day.n) } as CSSProperties}>
+    <li className="bv-cell" style={{ '--o': order, ...glow } as CSSProperties}>
       <button
         type="button"
         className={cls}
@@ -91,13 +112,14 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
         onPointerMove={onMove}
       >
         <span className="bv-tile__glass" aria-hidden="true" />
-        {state === 'opened' && day.cover && <TileCover src={day.cover} />}
+        {state === 'opened' && day.cover && day.n !== GOLD_DAY && <TileCover src={day.cover} />}
         <span className="bv-tile__aurora" aria-hidden="true" />
         {day.n === 2 && (
           <span className="bv-tile__nebula" aria-hidden="true">
             <TileNebula />
           </span>
         )}
+        {day.n === GOLD_DAY && <GoldLayer />}
         {day.n === 3 && (
           <span className="bv-tile__hack" aria-hidden="true">
             <AsciiRain size={11} head="#f6ecff" trail="#b982ff" />
@@ -119,6 +141,11 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
             Open
           </span>
         )}
+        {pause === 'unavailable' && (
+          <span className="bv-tile__cue bv-tile__cue--unavailable" aria-hidden="true">
+            Indisponible
+          </span>
+        )}
         {isNext && state === 'locked' && (
           <span className="bv-tile__cue" aria-hidden="true">
             {humanWait(wait)}
@@ -135,6 +162,17 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
   );
 });
 
+/** Day 5 is the gold door of the Pirate Shop: its face is gold silk, whatever its state. */
+export const GOLD_DAY = 5;
+
+function GoldLayer() {
+  return (
+    <span className="bv-tile__gold" aria-hidden="true">
+      <GoldSilk />
+    </span>
+  );
+}
+
 function TileCover({ src }: { src: string }) {
   return (
     <span className="bv-tile__cover" aria-hidden="true">
@@ -150,11 +188,13 @@ function TileCover({ src }: { src: string }) {
  */
 export function TileFace({ day, className }: { day: CalendarDay; className?: string }) {
   const eve = day.n >= 24;
-  const cls = ['bv-tile', 'bv-tile--opened', eve && 'bv-tile--eve', eve && 'bv-tile--special', className].filter(Boolean).join(' ');
+  const gold = day.n === GOLD_DAY;
+  const cls = ['bv-tile', 'bv-tile--opened', eve && 'bv-tile--eve', eve && 'bv-tile--special', gold && 'bv-tile--gold', className].filter(Boolean).join(' ');
   return (
     <span className={cls} style={glowFor(day.n) as CSSProperties} aria-hidden="true">
       <span className="bv-tile__glass" />
-      {day.cover && <TileCover src={day.cover} />}
+      {day.cover && !gold && <TileCover src={day.cover} />}
+      {gold && <GoldLayer />}
       <span className="bv-tile__aurora" />
       <span className="bv-tile__num">{String(day.n).padStart(2, '0')}</span>
       <Sparkle size={30} className="bv-tile__spark" />

@@ -5,12 +5,16 @@ import { playNebulaOpening } from './openingNebula';
 
 /** Days with their own opening; the others use the burst of openingFx.ts. */
 const OPENINGS: Record<number, typeof playOpening> = { 2: playNebulaOpening };
-/** Openings kept out of the main bundle until their day (served from assets/day3/, closed by nginx before then). */
+/** Openings kept out of the main bundle until their day (served from assets/dayN/, closed by nginx before then). */
 const LATER: Record<number, () => Promise<typeof playOpening>> = {
   3: () => import('./day3/openingHack').then((m) => m.playHackOpening),
+  5: () => import('./day5/openingGold').then((m) => m.playGoldOpening),
 };
 import { GIFT_DAYS } from './giftDays';
 import { GiftWrap } from './GiftWrap';
+import { GOLD_DAY } from './Tile';
+import { GoldSilk } from './TileGold';
+import './gold.css';
 
 interface Props {
   n: number;
@@ -74,10 +78,15 @@ export function Opening({ n, origin, onBoom, onDone }: Props) {
   }, []);
 
   return (
-    <div ref={root} className={`bv-opening${n === 3 ? ' bv-opening--hack' : ''}`} aria-hidden="true">
+    <div ref={root} className={`bv-opening${n === 3 ? ' bv-opening--hack' : n === GOLD_DAY ? ' bv-opening--gold' : ''}`} aria-hidden="true">
       <div ref={veil} className="bv-opening__veil" />
       <div ref={card} className="bv-opening__card">
         <span className="bv-opening__halo" />
+        {n === GOLD_DAY && (
+          <span className="bv-opening__gold">
+            <GoldSilk />
+          </span>
+        )}
         <span className="bv-opening__glass" />
         {GIFT_DAYS.has(n) && <GiftWrap />}
         <span className="bv-opening__num">{String(n).padStart(2, '0')}</span>
