@@ -216,6 +216,8 @@ export default function AdventPage() {
   const days = useMemo(
     () =>
       calendar.days.map((d) =>
+        d.n === 5 ? { ...d, title: 'Pirate Shop Token' } : d,
+      ).map((d) =>
         pauseOf(d.n) ? { ...d, unlocked: false, ready: false } : isSkipped(d) ? { ...d, unlocked: false, skipped: true } : d,
       ),
     [calendar.days],

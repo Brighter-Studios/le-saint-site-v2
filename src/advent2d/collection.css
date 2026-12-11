@@ -615,70 +615,6 @@
   }
 }
 
-/* Light from above onto the centre plinth; it brightens on a piece that is found. */
-.bv-col__beam {
-  --bw: calc(var(--pw) * 1.5);
-  position: absolute;
-  left: 50%;
-  bottom: calc(28px + var(--pw) * 0.12);
-  z-index: 0;
-  width: var(--bw);
-  height: calc(var(--pw) * 2.6);
-  translate: -50% 0;
-  pointer-events: none;
-  opacity: 0.4;
-  transition: opacity 0.9s var(--ease-out);
-}
-.bv-col.is-lit .bv-col__beam,
-.bv-col__beam--big {
-  opacity: 1;
-}
-.bv-col__beam-cone {
-  position: absolute;
-  inset: 0;
-  /* The blur sits on this box and the clip on its child, so the cone's edges come out soft. */
-  filter: blur(8px);
-  animation: bv-col-breathe 5s ease-in-out infinite;
-}
-.bv-col__beam-cone::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(38% 0, 62% 0, 96% 100%, 4% 100%);
-  background:
-    radial-gradient(50% 18% at 50% 100%, rgb(255 228 248 / 0.4), transparent),
-    linear-gradient(to top, rgb(255 214 244 / 0.22), rgb(206 176 255 / 0.1) 55%, transparent);
-}
-@keyframes bv-col-breathe {
-  50% {
-    opacity: 0.72;
-  }
-}
-.bv-col__mote {
-  position: absolute;
-  bottom: 8%;
-  border-radius: 50%;
-  background: #fff4fb;
-  box-shadow: 0 0 6px rgb(255 200 240 / 0.9);
-  opacity: 0;
-  animation: bv-col-mote 9s linear infinite;
-}
-@keyframes bv-col-mote {
-  0% {
-    opacity: 0;
-    translate: 0 0;
-  }
-  15% {
-    opacity: 0.85;
-  }
-  60% {
-    opacity: 0.5;
-  }
-  100% {
-    opacity: 0;
-    translate: 12px calc(var(--pw) * -2);
-  }
-}
 .bv-col__floor {
   position: absolute;
   left: 50%;
@@ -890,7 +826,8 @@
 .bv-col__focus {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  /* Keep the plinth behind the models on the shared canvas. */
+  z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(270px, 360px);
   align-items: center;
@@ -898,7 +835,6 @@
   padding: 0 clamp(0px, 4vw, 80px);
 }
 .bv-col__focus-stage {
-  --pw: min(30vh, 280px);
   position: relative;
   height: 100%;
   min-height: 0;
@@ -906,11 +842,6 @@
   grid-template-rows: 1fr auto auto;
   justify-items: center;
   align-items: end;
-}
-.bv-col__beam--big {
-  --bw: min(64vh, 560px);
-  bottom: calc(46px + min(46vh, 440px) * 0.14);
-  height: 120%;
 }
 .bv-col__spot--big {
   grid-row: 1;
@@ -1215,13 +1146,6 @@
     grid-template-rows: minmax(0, 1fr) auto;
     padding: 0;
     gap: 10px;
-  }
-  .bv-col__focus-stage {
-    --pw: min(30vw, 18vh);
-  }
-  .bv-col__beam--big {
-    --bw: min(70vw, 36vh);
-    bottom: calc(34px + min(62vw, 28vh) * 0.14);
   }
   .bv-col__spot--big {
     width: min(78vw, 34vh);
