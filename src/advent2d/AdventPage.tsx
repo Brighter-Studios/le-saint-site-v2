@@ -344,7 +344,9 @@ export default function AdventPage() {
   const chaletVariants = useMemo(() => slideVariants(reduce, 'chalet'), [reduce]);
   const colVariants = useMemo(() => slideVariants(reduce, 'collection'), [reduce]);
   const unlocked = useMemo(() => days.filter((d) => d.unlocked), [days]);
-  const idx = panelDay ? unlocked.findIndex((d) => d.n === panelDay.n) : -1;
+  const openedDays = useMemo(() => unlocked.filter((d) => opened.includes(d.n)), [unlocked, opened]);
+  const prevOpened = panelDay ? openedDays.filter((d) => d.n < panelDay.n).at(-1) : undefined;
+  const nextOpened = panelDay ? openedDays.find((d) => d.n > panelDay.n) : undefined;
   const star = days[24];
   // The doors only show minutes: rounding up keeps their countdowns exact while sparing a render per second.
   const minute = Math.ceil(now / 60_000) * 60_000;
@@ -462,11 +464,11 @@ export default function AdventPage() {
               key="panel"
               day={panelDay}
               burst={opening?.n === panelDay.n}
-              prev={idx > 0 ? unlocked[idx - 1] : undefined}
-              next={idx >= 0 && idx < unlocked.length - 1 ? unlocked[idx + 1] : undefined}
+              prev={prevOpened}
+              next={nextOpened}
               onClose={close}
               onGo={(d) => {
-                markOpened(d.n);
+                if (!d.unlocked || !opened.includes(d.n)) return;
                 navigate(`${BASE}/jour/${d.n}`, { replace: true });
               }}
             />
