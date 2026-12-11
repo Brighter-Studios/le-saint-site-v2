@@ -3,8 +3,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# Paused unless the build says live (src/advent/stage.ts). Set by docker-compose from ADVENT_STAGE.
-ARG VITE_ADVENT_STAGE=paused
+# Live unless the build says paused (src/advent/stage.ts). Set by docker-compose from ADVENT_STAGE.
+ARG VITE_ADVENT_STAGE=live
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine

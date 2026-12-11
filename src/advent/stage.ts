@@ -1,9 +1,9 @@
 /**
  * The calendar's stage: a pause that visitors see, while the real calendar waits behind `?override`.
  *
- * Every build is paused unless it is built with ADVENT_STAGE=live (the variable reaches Vite as VITE_ADVENT_STAGE):
- *   ADVENT_STAGE=live docker compose up -d --build     the real calendar, no pause
- *   docker compose up -d --build                        back to the pause (the default)
+ * Every build is live unless it is built with ADVENT_STAGE=paused (the variable reaches Vite as VITE_ADVENT_STAGE):
+ *   docker compose up -d --build                        the real calendar (the default, since 2026-12-11)
+ *   ADVENT_STAGE=paused docker compose up -d --build    the pause
  * deploy/stage.sh paused|live does the same and restarts prod.
  *
  * While paused, the days from PAUSE_FROM on are closed. Those in PAUSE_RED read as unavailable (red); the rest are
@@ -11,7 +11,7 @@
  * Adding `?override` to the URL shows the real calendar for that tab; `?override=off` brings the pause back.
  */
 
-const BUILT: 'live' | 'paused' = import.meta.env.VITE_ADVENT_STAGE === 'live' ? 'live' : 'paused';
+const BUILT: 'live' | 'paused' = import.meta.env.VITE_ADVENT_STAGE === 'paused' ? 'paused' : 'live';
 
 const OVERRIDE_KEY = 'bb-advent-override';
 
@@ -35,11 +35,21 @@ function overridden(): boolean {
   }
 }
 
-/** True while visitors see the pause. Read once, when the page loads. */
-export const PAUSED = BUILT === 'paused' && !overridden();
+const OVERRIDDEN = overridden();
 
-/** How a day shows during the pause, or null when it is not paused. */
-export function pauseOf(n: number): 'unavailable' | 'waiting' | null {
-  if (!PAUSED || n < PAUSE_FROM) return null;
-  return PAUSE_RED.includes(n) ? 'unavailable' : 'waiting';
+/** True while visitors see the pause. Read once, when the page loads. */
+export const PAUSED = BUILT === 'paused' && !OVERRIDDEN;
+
+/**
+ * A day whose time has come but that has no content on the server (a day that was skipped): it stays closed and
+ * greyed, with no countdown. `?override` shows it as the server sends it.
+ */
+export function isSkipped(day: { unlocked: boolean; ready?: boolean }): boolean {
+  return !OVERRIDDEN && day.unlocked && day.ready === false;
+}
+
+/** How a closed day shows: red or grey during the pause, grey when skipped, otherwise null. */
+export function pauseOf(n: number, skipped = false): 'unavailable' | 'waiting' | null {
+  if (PAUSED && n >= PAUSE_FROM) return PAUSE_RED.includes(n) ? 'unavailable' : 'waiting';
+  return skipped ? 'waiting' : null;
 }

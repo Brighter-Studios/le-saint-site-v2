@@ -47,8 +47,8 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
   const eve = day.n === 24;
   const special = state === 'ready' || eve;
 
-  // While the calendar is paused, a closed day has no countdown: the red ones say so, the others are only greyed.
-  const pause = state === 'locked' ? pauseOf(day.n) : null;
+  // While the calendar is paused, or for a skipped day, a closed day has no countdown: the red ones say so, the others are only greyed.
+  const pause = state === 'locked' ? pauseOf(day.n, day.skipped) : null;
   const label =
     state === 'locked'
       ? pause === 'unavailable'
