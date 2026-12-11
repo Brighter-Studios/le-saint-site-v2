@@ -345,6 +345,8 @@ export default function AdventPage() {
   const colVariants = useMemo(() => slideVariants(reduce, 'collection'), [reduce]);
   const unlocked = useMemo(() => days.filter((d) => d.unlocked), [days]);
   const idx = panelDay ? unlocked.findIndex((d) => d.n === panelDay.n) : -1;
+  const prev = idx > 0 ? unlocked[idx - 1] : undefined;
+  const next = idx >= 0 ? unlocked[idx + 1] : undefined;
   const star = days[24];
   // The doors only show minutes: rounding up keeps their countdowns exact while sparing a render per second.
   const minute = Math.ceil(now / 60_000) * 60_000;
@@ -462,11 +464,11 @@ export default function AdventPage() {
               key="panel"
               day={panelDay}
               burst={opening?.n === panelDay.n}
-              prev={idx > 0 ? unlocked[idx - 1] : undefined}
-              next={idx >= 0 && idx < unlocked.length - 1 ? unlocked[idx + 1] : undefined}
+              prev={prev && opened.includes(prev.n) ? prev : undefined}
+              next={next && opened.includes(next.n) ? next : undefined}
               onClose={close}
               onGo={(d) => {
-                markOpened(d.n);
+                if (!d.unlocked || !opened.includes(d.n)) return;
                 navigate(`${BASE}/jour/${d.n}`, { replace: true });
               }}
             />
