@@ -9,6 +9,7 @@ const OPENINGS: Record<number, typeof playOpening> = { 2: playNebulaOpening };
 const LATER: Record<number, () => Promise<typeof playOpening>> = {
   3: () => import('./day3/openingHack').then((m) => m.playHackOpening),
   5: () => import('./day5/openingGold').then((m) => m.playGoldOpening),
+  12: () => import('./day12/opening').then((m) => m.default),
 };
 import { GIFT_DAYS } from './giftDays';
 import { GiftWrap } from './GiftWrap';
