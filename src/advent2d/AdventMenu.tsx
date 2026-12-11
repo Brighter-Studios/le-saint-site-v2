@@ -83,7 +83,7 @@ export function AdventMenu({ section, collection, owned, total, toOpen, left, re
       { label: 'Calendar', hint: toOpen > 0 ? `${toOpen} to open` : left > 0 ? `${left} left` : undefined, link: '/advent/', current: section === 'calendar' },
       { label: 'The Cabin', hint: 'Opening soon', link: '/advent/chalet', current: section === 'chalet' },
       // Day 5's chest: the menu only shows whether its Pirate Token was found.
-      { label: 'The Pirate Chest', hint: readTokenHuntStatus()?.found ? 'Token found' : 'Day 5', link: '/token-hunt' },
+      { label: 'Pirate Shop Token', hint: readTokenHuntStatus()?.found ? 'Token found' : 'Day 5', link: '/token-hunt' },
     ],
     [section, collection, owned, total, toOpen, left],
   );

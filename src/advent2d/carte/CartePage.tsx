@@ -5,7 +5,7 @@
  */
 import { lazy, Suspense, Component, useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { checkUnlock, isUnlockedHere } from '../../advent/collection';
+import { checkUnlock, isUnlockedHere, rememberEvent } from '../../advent/collection';
 
 const TerritoryMap = lazy(() => import('./CarteMap').then((m) => ({ default: m.TerritoryMap })));
 
@@ -62,6 +62,8 @@ export default function CartePage() {
   }, [unlocked]);
   if (unlocked === null) return <main style={shell} aria-busy="true" />;
   if (!unlocked) return <Locked onBack={back} needsCode />;
+  // The Charleville map is the unlock condition for collection item 5 (Happy pill).
+  rememberEvent('map');
   return (
     <Gate fallback={<Locked onBack={back} />}>
       <Suspense fallback={<main style={shell} aria-busy="true" />}>

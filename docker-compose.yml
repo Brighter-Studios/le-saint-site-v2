@@ -7,8 +7,8 @@ services:
     build:
       context: .
       args:
-        # The calendar's pause (src/advent/stage.ts): paused unless ADVENT_STAGE=live is set in the shell.
-        VITE_ADVENT_STAGE: ${ADVENT_STAGE:-paused}
+        # The calendar's stage (src/advent/stage.ts): live unless ADVENT_STAGE=paused is set in the shell.
+        VITE_ADVENT_STAGE: ${ADVENT_STAGE:-live}
     image: brighter-site:latest
     container_name: brighter-site
     restart: unless-stopped

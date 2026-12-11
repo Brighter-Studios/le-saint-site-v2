@@ -65,6 +65,17 @@ export function makeStage(): Stage {
 
 export function setLit(stage: Stage, lit: number) {
   for (const [l, base] of stage.lights) l.intensity = base * lit;
+  // A self-lit (emissive) face would glow through the silhouette: its glow follows the lights too.
+  stage.pivot.traverse((o) => {
+    const mats = (o as THREE.Mesh).material;
+    if (!mats) return;
+    for (const m of Array.isArray(mats) ? mats : [mats]) {
+      if (!(m as THREE.MeshStandardMaterial).emissive) continue;
+      const std = m as THREE.MeshStandardMaterial;
+      if (std.userData.baseEmissive === undefined) std.userData.baseEmissive = std.emissiveIntensity;
+      std.emissiveIntensity = std.userData.baseEmissive * lit;
+    }
+  });
 }
 
 export function makeRenderer(canvas?: HTMLCanvasElement) {

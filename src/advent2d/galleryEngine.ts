@@ -23,6 +23,7 @@ interface Slot {
   phase: number;
   /** Own copies, so each piece can fade on its own. */
   materials: THREE.Material[];
+  mixer: THREE.AnimationMixer | null;
 }
 
 /** How much larger than its spot a piece's drawing box is. */
@@ -101,6 +102,7 @@ export function createGallery(
       const target = s.piece.owned ? 1 : 0;
       s.lit = still ? target : s.lit + Math.sign(target - s.lit) * Math.min(Math.abs(target - s.lit), dt / 1.2);
       setLit(s.stage, s.lit * (0.55 + 0.45 * opacity));
+      if (!still) s.mixer?.update(dt);
       for (const m of s.materials) m.opacity = opacity;
 
       const p = s.stage.pivot.rotation;
@@ -147,7 +149,7 @@ export function createGallery(
         }
         const stage = makeStage();
         stage.pivot.rotation.y = -0.7 + i * 1.3;
-        const slot: Slot = { piece, stage, loaded: false, lit: piece.owned ? 1 : 0, vel: { x: 0, y: 0 }, heldAt: -Infinity, holding: false, phase: i * 1.7, materials: [] };
+        const slot: Slot = { piece, stage, loaded: false, lit: piece.owned ? 1 : 0, vel: { x: 0, y: 0 }, heldAt: -Infinity, holding: false, phase: i * 1.7, materials: [], mixer: null };
         slots.set(piece.id, slot);
         loadModel(piece.url).then(
           (m) => {
@@ -164,6 +166,11 @@ export function createGallery(
               mesh.material = Array.isArray(mesh.material) ? own : own[0];
             });
             stage.pivot.add(copy);
+            const animations = (m as THREE.Object3D & { animations?: THREE.AnimationClip[] }).animations ?? [];
+            if (animations.length) {
+              slot.mixer = new THREE.AnimationMixer(copy);
+              for (const clip of animations) slot.mixer.clipAction(clip).play();
+            }
             slot.loaded = true;
           },
           () => {},

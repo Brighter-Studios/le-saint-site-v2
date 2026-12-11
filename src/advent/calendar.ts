@@ -15,6 +15,8 @@ export interface CalendarDay {
   teaser?: string;
   /** Picture shown faintly on the door once the day has been opened. */
   cover?: string;
+  /** Set by the page: the day's time has come but it has no content, so it shows closed and grey. */
+  skipped?: boolean;
 }
 
 export interface Calendar {
