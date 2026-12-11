@@ -1,0 +1,260 @@
+/* Day 5 · the Pirate Chest. Austere on purpose: grey room, dull chest, a counter. Gold only for the token. */
+
+.tk {
+  --gold: #ffcf3f;
+  --gold-hi: #fff3bf;
+  --gold-deep: #8a5304;
+  --ash: #5d6166;
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 2rem 1.25rem;
+  background: radial-gradient(70% 60% at 50% 45%, #17191b 0%, #0c0d0e 60%, #060606 100%);
+  color: var(--ash);
+  font-family: var(--font-body);
+  overflow: hidden;
+}
+
+.tk-back {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1;
+  padding: 0.4rem 0.6rem;
+  color: #3a3d41;
+  text-decoration: none;
+  font-size: 1.1rem;
+  transition: color 200ms var(--ease-out), opacity 300ms var(--ease-out);
+}
+.tk-back:hover {
+  color: var(--ash);
+}
+.tk :focus-visible {
+  outline: 1px solid #8a8f96;
+  outline-offset: 4px;
+}
+
+/* ---------- The chest ---------- */
+
+.tk-chest {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 1rem;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.tk-chest:disabled {
+  cursor: default;
+}
+.tk-chest-body {
+  --charge: 0;
+  --white: 0;
+  display: block;
+  /* The token's charge brightens it, then burns it white. */
+  filter: brightness(calc(1 + 0.15 * var(--charge) + 2 * var(--white)));
+  transition: opacity 400ms var(--ease-out);
+}
+.tk-chest-body.is-gone {
+  opacity: 0;
+}
+.tk-chest-body img {
+  display: block;
+  width: clamp(12rem, 30vw, 17rem);
+  height: auto;
+  user-select: none;
+  filter: drop-shadow(0 1.2rem 1.4rem rgb(0 0 0 / 0.6));
+}
+.tk-chest:not(:disabled):hover .tk-chest-body img {
+  translate: 0 -1px;
+}
+.tk-chest-body img.is-thud {
+  transform-origin: 50% 90%;
+  animation: tk-thud 160ms var(--ease-out);
+}
+/* A quick squash and hop, back in place before the next click. */
+@keyframes tk-thud {
+  35% {
+    transform: scale(1.04, 0.94);
+  }
+  70% {
+    transform: translateY(-4px) scale(0.98, 1.03);
+  }
+}
+
+/* ---------- The counter ---------- */
+
+.tk-count {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 300ms var(--ease-out);
+}
+.tk-count-n {
+  color: #7d8187;
+  font-size: 1.05rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+}
+.tk-count-l {
+  color: #3f4246;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+}
+
+.tk.is-revealing .tk-back,
+.tk.is-revealing .tk-count {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- The token ---------- */
+
+.tk-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.tk-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+}
+
+.tk-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  pointer-events: none;
+}
+.tk-token {
+  width: min(72vmin, 28rem);
+  aspect-ratio: 1;
+  pointer-events: auto;
+  filter: drop-shadow(0 0 2.5rem rgb(255 210 90 / 0.55));
+}
+.tk-model {
+  width: 100%;
+  height: 100%;
+}
+.tk-model .bv-model__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  transition: opacity 0.4s var(--ease-out);
+}
+.tk-model.is-loading .bv-model__canvas {
+  opacity: 0;
+}
+.tk-model.is-interactive .bv-model__canvas {
+  cursor: grab;
+  touch-action: none;
+}
+
+.tk-reveal-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: auto;
+}
+.tk-reveal-text > * {
+  margin: 0;
+  animation: tk-up 700ms var(--ease-out) both;
+}
+.tk-reveal-kicker {
+  color: #5a3500;
+  font-size: clamp(0.85rem, 2vw, 1rem);
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  animation-delay: 0.9s !important;
+}
+.tk-reveal-title {
+  color: #fff;
+  font-size: clamp(2.2rem, 7vw, 4rem);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 0 0.05em 0 var(--gold-deep), 0 0.15em 0.6em rgb(120 60 0 / 0.55);
+  animation-delay: 1.05s !important;
+}
+.tk-reveal-odds {
+  margin-top: 0.5rem !important;
+  color: #4a2c00;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  animation-delay: 1.25s !important;
+}
+.tk-reveal-note {
+  color: #4a2c00;
+  font-size: 0.9rem;
+  animation-delay: 1.35s !important;
+}
+.tk-reveal-ok {
+  margin-top: 1.25rem !important;
+  padding: 0.7rem 1.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: #1a1104;
+  color: var(--gold-hi);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  animation-delay: 1.6s !important;
+  transition: transform 120ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.tk-reveal-ok:hover {
+  background: #2a1b06;
+}
+.tk-reveal-ok:active {
+  transform: scale(0.97);
+}
+.tk-reveal-ok:focus-visible {
+  outline: 2px solid #1a1104;
+  outline-offset: 3px;
+}
+@keyframes tk-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-chest-body img.is-thud {
+    animation: none;
+  }
+  .tk-reveal-text > * {
+    animation-duration: 1ms;
+    animation-delay: 0s !important;
+  }
+}

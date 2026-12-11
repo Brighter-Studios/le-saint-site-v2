@@ -4,6 +4,8 @@ import AdventPage from './advent2d/AdventPage';
 import ComingSoon from './ComingSoon';
 
 const CartePage = lazy(() => import('./advent2d/carte/CartePage'));
+/** Day 5: the Pirate Chest, loaded only when visited. */
+const TokenHunt = lazy(() => import('./tokenhunt/ChestClicker'));
 
 export default function App() {
   return (
@@ -19,6 +21,14 @@ export default function App() {
           }
         />
         <Route path="/advent/*" element={<AdventPage />} />
+        <Route
+          path="/token-hunt/*"
+          element={
+            <Suspense fallback={null}>
+              <TokenHunt />
+            </Suspense>
+          }
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
