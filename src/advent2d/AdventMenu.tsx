@@ -1,6 +1,7 @@
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import StaggeredMenu, { type StaggeredMenuItem } from '../components/bits/StaggeredMenu';
+import { readTokenHuntStatus } from '../tokenhunt/bridge';
 import { Sparkle } from './Sparkle';
 
 /**
@@ -81,6 +82,8 @@ export function AdventMenu({ section, collection, owned, total, toOpen, left, re
       ...(collection ? [{ label: 'Collection', hint: `${owned}/${total}`, link: '/advent/collection', current: section === 'collection' }] : []),
       { label: 'Calendar', hint: toOpen > 0 ? `${toOpen} to open` : left > 0 ? `${left} left` : undefined, link: '/advent/', current: section === 'calendar' },
       { label: 'The Cabin', hint: 'Opening soon', link: '/advent/chalet', current: section === 'chalet' },
+      // Day 5's chest: the menu only shows whether its Pirate Token was found.
+      { label: 'The Pirate Chest', hint: readTokenHuntStatus()?.found ? 'Token found' : 'Day 5', link: '/token-hunt' },
     ],
     [section, collection, owned, total, toOpen, left],
   );

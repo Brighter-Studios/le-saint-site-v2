@@ -75,6 +75,16 @@ export async function checkUnlock(what: string): Promise<boolean> {
   }
 }
 
+/**
+ * Something happened away from the calendar page (the Pirate Chest's token): remembered on this device. The
+ * collection hands out the secret items it unlocks the next time the calendar loads, with their reveal.
+ */
+export function rememberEvent(event: string) {
+  const stored = read<unknown>(EVENTS_KEY, []);
+  const list = Array.isArray(stored) ? stored : [];
+  if (!list.includes(event)) write(EVENTS_KEY, [...list, event]);
+}
+
 const collectorUrl = (name: string) => `${API}/collection/collectors/${encodeURIComponent(name)}`;
 
 async function postClaim(name: string, ids: string[], events: string[]): Promise<Progress> {
@@ -107,7 +117,11 @@ export function useCollection(open: boolean) {
     write(FOUND_KEY, found);
   }, [found]);
   useEffect(() => write(REVEAL_KEY, reveals), [reveals]);
-  useEffect(() => write(EVENTS_KEY, events), [events]);
+  // Merged with what is stored: another page (the Pirate Chest) may have added an event since this one loaded.
+  useEffect(() => {
+    const stored = read<unknown>(EVENTS_KEY, []);
+    write(EVENTS_KEY, [...new Set([...(Array.isArray(stored) ? stored : []), ...events])]);
+  }, [events]);
 
   const merge = useCallback((server: Record<string, string>) => {
     setFound((prev) => {
