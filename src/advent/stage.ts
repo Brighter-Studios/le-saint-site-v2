@@ -24,8 +24,13 @@ function overridden(): boolean {
   try {
     const param = new URLSearchParams(location.search).get('override');
     if (param !== null) {
-      if (param === 'off') sessionStorage.removeItem(OVERRIDE_KEY);
-      else sessionStorage.setItem(OVERRIDE_KEY, '1');
+      if (param === 'off') {
+        sessionStorage.removeItem(OVERRIDE_KEY);
+        document.cookie = 'bb_advent_override=; Path=/; Max-Age=0; SameSite=Lax; Secure';
+      } else {
+        sessionStorage.setItem(OVERRIDE_KEY, '1');
+        document.cookie = 'bb_advent_override=1; Path=/; SameSite=Lax; Secure';
+      }
       return param !== 'off';
     }
     // Client-side routes drop the query string, so the choice is kept for the tab.
@@ -36,6 +41,8 @@ function overridden(): boolean {
 }
 
 const OVERRIDDEN = overridden();
+/** True when `?override` is active for this tab, including after client-side navigation. */
+export const OVERRIDE = OVERRIDDEN;
 
 /** True while visitors see the pause. Read once, when the page loads. */
 export const PAUSED = BUILT === 'paused' && !OVERRIDDEN;

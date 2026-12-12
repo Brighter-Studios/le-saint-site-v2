@@ -11,7 +11,7 @@ import { type CalendarDay, DAY_COUNT, dayDate, splitDuration } from '../advent/c
 import { useCollection } from '../advent/collection';
 import { loadDay } from '../advent/loadDay';
 import { useCalendar, useOpened } from '../advent/useCalendar';
-import { isSkipped, PAUSED, pauseOf } from '../advent/stage';
+import { isSkipped, OVERRIDE, PAUSED, pauseOf } from '../advent/stage';
 import Counter from '../components/bits/Counter';
 import { About, AboutButton, useAbout } from './About';
 import { AdventMenu } from './AdventMenu';
@@ -218,7 +218,13 @@ export default function AdventPage() {
       calendar.days.map((d) =>
         d.n === 5 ? { ...d, title: 'Pirate Shop Token' } : d,
       ).map((d) =>
-        pauseOf(d.n) ? { ...d, unlocked: false, ready: false } : isSkipped(d) ? { ...d, unlocked: false, skipped: true } : d,
+        OVERRIDE
+          ? { ...d, unlocked: true }
+          : pauseOf(d.n)
+            ? { ...d, unlocked: false, ready: false }
+            : isSkipped(d)
+              ? { ...d, unlocked: false, skipped: true }
+              : d,
       ),
     [calendar.days],
   );

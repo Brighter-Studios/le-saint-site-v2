@@ -1,7 +1,7 @@
 import { motion } from 'motion/react';
 import { type CSSProperties, type PointerEvent, memo, useState } from 'react';
 import { type CalendarDay, dayDate, humanWait } from '../advent/calendar';
-import { pauseOf } from '../advent/stage';
+import { OVERRIDE, pauseOf } from '../advent/stage';
 import { rng } from '../scene/rand';
 import { GIFT_DAYS } from './giftDays';
 import { GiftWrap } from './GiftWrap';
@@ -47,7 +47,7 @@ function glowFor(n: number) {
 
 export const Tile = memo(function Tile({ day, state, now, order, isNext, opening, panelOpen, arrived, onActivate }: Props) {
   const [refused, setRefused] = useState(false);
-  const wait = Date.parse(day.unlockAt) - now;
+  const wait = OVERRIDE ? 0 : Date.parse(day.unlockAt) - now;
   const eve = day.n === 24;
   const special = state === 'ready' || eve;
 
