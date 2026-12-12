@@ -6,7 +6,8 @@ import type { DayProps } from '../kit/api';
 import { AsciiRain } from './AsciiRain';
 import { Sparkle } from './Sparkle';
 import { GoldSilk } from './TileGold';
-import { GOLD_DAY, TileFace } from './Tile';
+import { ClaudeSpark } from './ClaudeSpark';
+import { CLAUDE_DAY, GOLD_DAY, TileFace } from './Tile';
 
 type Load = { status: 'loading' } | { status: 'ready'; Day: ComponentType<DayProps> } | { status: 'error' } | { status: 'empty' };
 
@@ -132,7 +133,7 @@ export function Panel({ day, prev, next, burst, onClose, onGo }: Props) {
       <motion.div
         ref={panelRef}
         layoutId={reduce ? undefined : `bv-gift-${day.n}`}
-        className={`bv-panel${big ? ' bv-panel--star' : ''}${day.n === GOLD_DAY ? ' bv-panel--gold' : ''}`}
+        className={`bv-panel${big ? ' bv-panel--star' : ''}${day.n === GOLD_DAY ? ' bv-panel--gold' : ''}${day.n === CLAUDE_DAY ? ' bv-panel--claude' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="bv-panel-title"
@@ -151,6 +152,7 @@ export function Panel({ day, prev, next, burst, onClose, onGo }: Props) {
             <GoldSilk light={0.42} />
           </div>
         )}
+        {day.n === CLAUDE_DAY && <ClaudeSpark className="bv-panel__claude-spark" />}
         {day.n === 3 && (
           <div className="bv-panel__hack" aria-hidden="true">
             <AsciiRain size={14} />

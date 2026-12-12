@@ -7,6 +7,8 @@ import { GIFT_DAYS } from './giftDays';
 import { GiftWrap } from './GiftWrap';
 import './ready.css';
 import './gold.css';
+import './claude.css';
+import { ClaudeSpark } from './ClaudeSpark';
 import { AsciiRain } from './AsciiRain';
 import { TileNebula } from './TileNebula';
 import { GoldSilk } from './TileGold';
@@ -98,6 +100,7 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
     pause === 'unavailable' && 'bv-tile--unavailable',
     pause === 'waiting' && 'bv-tile--waiting',
     day.n === GOLD_DAY && 'bv-tile--gold',
+    day.n === CLAUDE_DAY && 'bv-tile--claude',
   ]
     .filter(Boolean)
     .join(' ');
@@ -112,7 +115,7 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
         onPointerMove={onMove}
       >
         <span className="bv-tile__glass" aria-hidden="true" />
-        {state === 'opened' && day.cover && day.n !== GOLD_DAY && <TileCover src={day.cover} />}
+        {state === 'opened' && day.cover && day.n !== GOLD_DAY && day.n !== CLAUDE_DAY && <TileCover src={day.cover} />}
         <span className="bv-tile__aurora" aria-hidden="true" />
         {day.n === 2 && (
           <span className="bv-tile__nebula" aria-hidden="true">
@@ -120,6 +123,7 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
           </span>
         )}
         {day.n === GOLD_DAY && <GoldLayer />}
+        {day.n === CLAUDE_DAY && <ClaudeLayer />}
         {day.n === 3 && (
           <span className="bv-tile__hack" aria-hidden="true">
             <AsciiRain size={11} head="#f6ecff" trail="#b982ff" />
@@ -165,6 +169,17 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
 /** Day 5 is the gold door of the Pirate Shop: its face is gold silk, whatever its state. */
 export const GOLD_DAY = 5;
 
+/** Day 12 is Claude's door: clay, ivory and its spark, whatever its state. */
+export const CLAUDE_DAY = 12;
+
+function ClaudeLayer() {
+  return (
+    <span className="bv-tile__claude" aria-hidden="true">
+      <ClaudeSpark className="bv-tile__claude-spark" />
+    </span>
+  );
+}
+
 function GoldLayer() {
   return (
     <span className="bv-tile__gold" aria-hidden="true">
@@ -189,12 +204,14 @@ function TileCover({ src }: { src: string }) {
 export function TileFace({ day, className }: { day: CalendarDay; className?: string }) {
   const eve = day.n >= 24;
   const gold = day.n === GOLD_DAY;
-  const cls = ['bv-tile', 'bv-tile--opened', eve && 'bv-tile--eve', eve && 'bv-tile--special', gold && 'bv-tile--gold', className].filter(Boolean).join(' ');
+  const claude = day.n === CLAUDE_DAY;
+  const cls = ['bv-tile', 'bv-tile--opened', eve && 'bv-tile--eve', eve && 'bv-tile--special', gold && 'bv-tile--gold', claude && 'bv-tile--claude', className].filter(Boolean).join(' ');
   return (
     <span className={cls} style={glowFor(day.n) as CSSProperties} aria-hidden="true">
       <span className="bv-tile__glass" />
-      {day.cover && !gold && <TileCover src={day.cover} />}
+      {day.cover && !gold && !claude && <TileCover src={day.cover} />}
       {gold && <GoldLayer />}
+      {claude && <ClaudeLayer />}
       <span className="bv-tile__aurora" />
       <span className="bv-tile__num">{String(day.n).padStart(2, '0')}</span>
       <Sparkle size={30} className="bv-tile__spark" />
