@@ -1,0 +1,368 @@
+/*
+ * Day 13, OpenAI's door: ChatGPT's green on the face, a white glass frame and number, and a knot turning slowly
+ * behind it (KnotMark.tsx). Its note is dark like ChatGPT's interface, with green accents. The flying copy of the
+ * door matches the green door the opening's canvas takes over with (day13/edit.ts).
+ */
+
+/* The opening's display face. Declared here, in the main bundle, so day 13's chunk holds only its own modules and
+   stays in assets/day13/ (vite.config.ts); the files only download once something is set in it. */
+@import '@fontsource-variable/roboto-flex/wght.css';
+
+.bv-page,
+.bv-panel-layer {
+  --oai-ink: #0d0d0d;
+  --oai-page: #212121;
+  --oai-field: #2f2f2f;
+  --oai-field-hover: #3a3a3a;
+  --oai-line: rgb(255 255 255 / 0.12);
+  --oai-text: #ececec;
+  --oai-soft: #b4b4b4;
+  --oai-green: #10a37f;
+  --oai-green-light: #19c37d;
+  --oai-green-deep: #0a7a5e;
+  --oai-mint: #7ef0c5;
+  --oai-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ---------- The door ---------- */
+
+.bv-tile__openai {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 120% at 84% 4%, rgb(126 240 197 / 0.5), transparent 60%),
+    radial-gradient(80% 90% at 8% 112%, rgb(2 58 44 / 0.6), transparent 70%),
+    linear-gradient(150deg, #2bd39a, #10a37f 48%, #0a7a5e);
+}
+.bv-tile__openai-knot {
+  position: absolute;
+  right: -16%;
+  top: 50%;
+  width: 88%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  color: rgb(255 255 255 / 0.2);
+  animation: bv-openai-turn 32s linear infinite;
+}
+@keyframes bv-openai-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Doubled class: OpenAI's frame wins over every state's glass. */
+.bv-tile.bv-tile--openai.bv-tile--openai .bv-tile__glass {
+  z-index: 1;
+  border-color: rgb(255 255 255 / 0.85);
+  background: linear-gradient(166deg, rgb(255 255 255 / 0.18), transparent 42%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 12px 30px -14px rgb(0 30 22 / 0.8),
+    0 0 32px -6px rgb(16 163 127 / 0.85);
+}
+.bv-tile--openai .bv-tile__aurora {
+  display: none;
+}
+.bv-tile--openai .bv-tile__num {
+  font-family: var(--oai-sans);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-shadow:
+    0 1px 0 rgb(0 60 44 / 0.45),
+    0 0 18px rgb(200 255 232 / 0.45);
+}
+.bv-tile--openai .bv-tile__cue,
+.bv-tile--openai .bv-tile__cue--unavailable {
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgb(0 50 36 / 0.7);
+}
+.bv-tile--openai.bv-tile--ready .bv-tile__cue {
+  left: 50%;
+  right: auto;
+  translate: -50% 0;
+  padding: 3px 12px;
+  border-radius: 999px;
+  color: var(--oai-green-deep);
+  background: #fff;
+  text-shadow: none;
+  box-shadow: 0 4px 12px -4px rgb(0 40 30 / 0.6);
+}
+.bv-tile--openai .bv-tile__wave {
+  border-color: rgb(255 255 255 / 0.9);
+  box-shadow:
+    0 0 14px rgb(16 163 127 / 0.85),
+    inset 0 0 10px rgb(16 163 127 / 0.6);
+}
+.bv-tile--openai .bv-tile__spark {
+  filter: grayscale(1) brightness(1.6);
+}
+.bv-tile--openai .bv-wrap__band {
+  background: linear-gradient(90deg, #d8fff0, #fff 35%, #ecfff7 65%, #b8f0da);
+  box-shadow: 0 0 8px rgb(0 40 30 / 0.35);
+}
+.bv-tile--openai .bv-wrap__bow {
+  filter: grayscale(1) brightness(1.5) drop-shadow(0 2px 4px rgb(0 40 30 / 0.45));
+}
+.bv-tile--openai.is-refused .bv-tile__glass {
+  animation: none;
+}
+.bv-cell:has(.bv-tile--openai) .bv-hint {
+  border-color: rgb(16 163 127 / 0.6);
+  color: var(--oai-text);
+  background: rgb(13 13 13 / 0.94);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bv-tile.bv-tile--openai.bv-tile--openai.bv-tile--openai:hover .bv-tile__glass {
+    border-color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.85),
+      0 18px 36px -14px rgb(0 30 22 / 0.85),
+      0 0 44px 0 rgb(16 163 127 / 0.85);
+  }
+  .bv-tile--openai:hover .bv-tile__openai-knot {
+    animation-duration: 7s;
+  }
+}
+
+/* ---------- The door on its way to the centre, before the opening's canvas takes over ---------- */
+
+.bv-opening--openai .bv-opening__halo {
+  box-shadow:
+    0 0 60px 6px rgb(126 240 197 / 0.7),
+    0 0 150px 30px rgb(16 163 127 / 0.6);
+}
+.bv-opening--openai .bv-opening__glass {
+  border-color: rgb(255 255 255 / 0.6);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.3), transparent 45%),
+    linear-gradient(to bottom right, #2bd39a, #10a37f 50%, #08745a);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+/* Where the canvas draws it, turning at its speed (a turn every 4.4 s). */
+.bv-opening__knot {
+  top: calc(var(--cw) * 0.064);
+  right: calc(var(--cw) * 0.064);
+  width: calc(var(--cw) * 0.13);
+  aspect-ratio: 1;
+  color: rgb(255 255 255 / 0.95);
+  animation: bv-openai-turn 4.4s linear infinite;
+}
+.bv-opening--openai .bv-opening__num {
+  font-family: 'Roboto Flex Variable', var(--oai-sans);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 22px rgb(200 255 232 / 0.6);
+}
+.bv-opening--openai .bv-opening__white {
+  background: radial-gradient(closest-side, #fff 45%, #d8fff0);
+  box-shadow: 0 0 80px 24px rgb(200 255 232 / 0.9);
+}
+
+/* ---------- The note ---------- */
+
+.bv-panel-layer:has(.bv-panel--openai) .bv-panel-backdrop {
+  background: radial-gradient(ellipse at 50% 40%, rgb(12 80 62 / 0.45), rgb(5 9 8 / 0.86));
+}
+.bv-panel.bv-panel--openai {
+  color: var(--oai-text);
+  background:
+    radial-gradient(110% 80% at 100% 120%, rgb(16 163 127 / 0.16), transparent 55%),
+    var(--oai-page);
+  box-shadow:
+    0 0 0 1px rgb(16 163 127 / 0.45),
+    0 40px 100px -24px rgb(0 0 0 / 0.9),
+    0 0 90px -24px rgb(16 163 127 / 0.55);
+}
+.bv-panel__openai-knot {
+  position: absolute;
+  z-index: 0;
+  top: -80px;
+  right: -80px;
+  width: 280px;
+  height: 280px;
+  color: rgb(16 163 127 / 0.13);
+  pointer-events: none;
+  animation: bv-openai-turn 70s linear infinite;
+}
+.bv-panel--openai .bv-panel__inner {
+  position: relative;
+  z-index: 1;
+}
+.bv-panel--openai .bv-panel__sky {
+  display: none;
+}
+.bv-panel--openai .bv-panel__head {
+  border-bottom-color: var(--oai-line);
+  background: radial-gradient(60% 140% at 8% 50%, rgb(16 163 127 / 0.18), transparent 70%);
+}
+.bv-panel--openai .bv-panel__date {
+  color: var(--oai-green-light);
+  font-weight: 600;
+}
+.bv-panel--openai .bv-panel__wing {
+  border-color: rgb(25 195 125 / 0.45);
+}
+.bv-panel--openai .bv-panel__title {
+  font-family: var(--oai-sans);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.bv-panel--openai .bv-panel__tags li {
+  font-family: var(--oai-sans);
+  font-size: 0.8rem;
+  color: var(--oai-text);
+  background: var(--oai-field);
+  box-shadow: inset 0 0 0 1px var(--oai-line);
+}
+.bv-panel.bv-panel--openai .bv-panel__close {
+  border-color: var(--oai-line);
+  color: var(--oai-text);
+  background: var(--oai-field);
+}
+.bv-panel.bv-panel--openai .bv-panel__close:hover {
+  background: var(--oai-field-hover);
+}
+.bv-panel.bv-panel--openai .bv-panel__close:focus-visible {
+  outline-color: var(--oai-green-light);
+}
+
+/* Day modules read these tokens: ChatGPT's grey paper, light ink, green flame. */
+.bv-panel--openai .bv-panel__body {
+  --ink: var(--oai-text);
+  --ink-soft: rgb(236 236 236 / 0.72);
+  --paper: var(--oai-page);
+  --paper-2: rgb(255 255 255 / 0.06);
+  --flame: var(--oai-green);
+  --ember: var(--oai-green-light);
+  --log-warm: rgb(255 255 255 / 0.12);
+  --font-display: var(--oai-sans);
+  scrollbar-color: rgb(16 163 127 / 0.5) transparent;
+}
+.bv-panel--openai .bv-panel__body .kit-prose a,
+.bv-panel--openai .bv-panel__body .kit-link__host,
+.bv-panel--openai .bv-panel__body .kit-stat__value,
+.bv-panel--openai .bv-panel__body .kit-devlog__version {
+  color: var(--oai-mint);
+}
+.bv-panel--openai .bv-panel__body .kit-prose li::marker {
+  color: var(--oai-green-light);
+}
+.bv-panel--openai .bv-panel__body :is(.kit-prose h2, .kit-prose h3, .kit-callout__title) {
+  font-family: var(--oai-sans);
+  letter-spacing: -0.01em;
+}
+.bv-panel--openai .bv-panel__body :is(.kit-devlog__head, .kit-link, .kit-callout, .kit-code) {
+  border-color: var(--oai-line);
+}
+.bv-panel--openai .bv-panel__body .kit-devlog__version {
+  border-color: rgb(25 195 125 / 0.55);
+}
+.bv-panel--openai .bv-panel__body .kit-callout,
+.bv-panel--openai .bv-panel__body :is(.kit-callout--fire, .kit-callout--frost, .kit-callout--star) {
+  border-color: var(--oai-line);
+  background: rgb(255 255 255 / 0.05);
+}
+.bv-panel--openai .bv-panel__body .kit-callout--fire {
+  border-color: rgb(16 163 127 / 0.5);
+  background: rgb(16 163 127 / 0.12);
+}
+.bv-panel--openai .bv-panel__body .kit-code {
+  color: var(--oai-text);
+  background: var(--oai-ink);
+}
+.bv-panel--openai .bv-panel__body .kit-code__bar {
+  color: var(--oai-soft);
+  background: var(--oai-field);
+}
+.bv-panel--openai .bv-panel__body :is(.kit-code__bar, .kit-gift__secret) button {
+  border-color: rgb(255 255 255 / 0.25);
+  color: var(--oai-text);
+}
+.bv-panel--openai .bv-panel__body .kit-gift {
+  border-color: rgb(16 163 127 / 0.55);
+  color: var(--oai-text);
+  background:
+    radial-gradient(120% 100% at 50% 120%, rgb(16 163 127 / 0.28), transparent 62%),
+    var(--oai-field);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 0 40px -16px rgb(16 163 127 / 0.7);
+}
+.bv-panel--openai .bv-panel__body .kit-facade {
+  background: radial-gradient(120% 90% at 50% 110%, #0f5a47, #121212 70%);
+}
+.bv-panel--openai .bv-panel__body .kit-facade__play {
+  color: var(--oai-green-deep);
+  background: #fff;
+  box-shadow:
+    0 0 0 8px rgb(16 163 127 / 0.2),
+    0 0 40px rgb(16 163 127 / 0.55);
+}
+/* The one filled button, white as ChatGPT's send button. */
+.bv-panel.bv-panel--openai .bv-panel__retry,
+.bv-panel--openai .bv-panel__body .kit-gift__reveal {
+  color: var(--oai-ink);
+  background: #fff;
+  box-shadow: 0 0 26px -8px rgb(16 163 127 / 0.9);
+}
+
+.bv-panel--openai .bv-panel__skeleton span {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.06) 0%, rgb(16 163 127 / 0.3) 40%, rgb(255 255 255 / 0.06) 80%) 0 0 / 200% 100%;
+}
+.bv-panel--openai .bv-panel__notice {
+  color: var(--oai-soft);
+}
+.bv-panel--openai .bv-panel__notice-title {
+  font-family: var(--oai-sans);
+  font-style: normal;
+  font-weight: 600;
+  color: #fff;
+}
+
+.bv-panel--openai .bv-panel__nav {
+  border-top-color: var(--oai-line);
+}
+.bv-panel.bv-panel--openai .bv-panel__nav button {
+  border-color: var(--oai-line);
+  color: var(--oai-text);
+  background: var(--oai-field);
+}
+.bv-panel--openai .bv-panel__nav-dir {
+  color: var(--oai-green-light);
+}
+.bv-panel--openai .bv-panel__nav-day {
+  color: var(--oai-text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bv-panel.bv-panel--openai .bv-panel__nav button:hover {
+    border-color: var(--oai-green);
+    background: var(--oai-field-hover);
+    box-shadow: 0 0 22px -8px rgb(16 163 127 / 0.8);
+  }
+  .bv-panel.bv-panel--openai .bv-panel__retry:hover,
+  .bv-panel.bv-panel--openai .bv-panel__body .kit-gift__reveal:hover {
+    box-shadow: 0 0 34px -6px rgb(16 163 127);
+  }
+  .bv-panel--openai .bv-panel__body .kit-link:hover {
+    border-color: var(--oai-green);
+    background: rgb(255 255 255 / 0.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bv-tile__openai-knot,
+  .bv-panel__openai-knot,
+  .bv-opening__knot {
+    animation: none;
+  }
+}

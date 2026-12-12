@@ -10,10 +10,12 @@ const LATER: Record<number, () => Promise<typeof playOpening>> = {
   3: () => import('./day3/openingHack').then((m) => m.playHackOpening),
   5: () => import('./day5/openingGold').then((m) => m.playGoldOpening),
   12: () => import('./day12/opening').then((m) => m.default),
+  13: () => import('./day13/opening').then((m) => m.default),
 };
 import { GIFT_DAYS } from './giftDays';
 import { GiftWrap } from './GiftWrap';
-import { GOLD_DAY } from './Tile';
+import { KnotMark } from './KnotMark';
+import { GOLD_DAY, OPENAI_DAY } from './Tile';
 import { GoldSilk } from './TileGold';
 import './gold.css';
 
@@ -79,7 +81,7 @@ export function Opening({ n, origin, onBoom, onDone }: Props) {
   }, []);
 
   return (
-    <div ref={root} className={`bv-opening${n === 3 ? ' bv-opening--hack' : n === GOLD_DAY ? ' bv-opening--gold' : ''}`} aria-hidden="true">
+    <div ref={root} className={`bv-opening${n === 3 ? ' bv-opening--hack' : n === GOLD_DAY ? ' bv-opening--gold' : n === OPENAI_DAY ? ' bv-opening--openai' : ''}`} aria-hidden="true">
       <div ref={veil} className="bv-opening__veil" />
       <div ref={card} className="bv-opening__card">
         <span className="bv-opening__halo" />
@@ -89,6 +91,7 @@ export function Opening({ n, origin, onBoom, onDone }: Props) {
           </span>
         )}
         <span className="bv-opening__glass" />
+        {n === OPENAI_DAY && <KnotMark className="bv-opening__knot" />}
         {GIFT_DAYS.has(n) && <GiftWrap />}
         <span className="bv-opening__num">{String(n).padStart(2, '0')}</span>
         <span className="bv-opening__white" />

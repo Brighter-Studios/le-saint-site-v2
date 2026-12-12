@@ -7,7 +7,8 @@ import { AsciiRain } from './AsciiRain';
 import { Sparkle } from './Sparkle';
 import { GoldSilk } from './TileGold';
 import { ClaudeSpark } from './ClaudeSpark';
-import { CLAUDE_DAY, GOLD_DAY, TileFace } from './Tile';
+import { KnotMark } from './KnotMark';
+import { CLAUDE_DAY, GOLD_DAY, OPENAI_DAY, TileFace } from './Tile';
 
 type Load = { status: 'loading' } | { status: 'ready'; Day: ComponentType<DayProps> } | { status: 'error' } | { status: 'empty' };
 
@@ -133,7 +134,7 @@ export function Panel({ day, prev, next, burst, onClose, onGo }: Props) {
       <motion.div
         ref={panelRef}
         layoutId={reduce ? undefined : `bv-gift-${day.n}`}
-        className={`bv-panel${big ? ' bv-panel--star' : ''}${day.n === GOLD_DAY ? ' bv-panel--gold' : ''}${day.n === CLAUDE_DAY ? ' bv-panel--claude' : ''}`}
+        className={`bv-panel${big ? ' bv-panel--star' : ''}${day.n === GOLD_DAY ? ' bv-panel--gold' : ''}${day.n === CLAUDE_DAY ? ' bv-panel--claude' : ''}${day.n === OPENAI_DAY ? ' bv-panel--openai' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="bv-panel-title"
@@ -153,6 +154,7 @@ export function Panel({ day, prev, next, burst, onClose, onGo }: Props) {
           </div>
         )}
         {day.n === CLAUDE_DAY && <ClaudeSpark className="bv-panel__claude-spark" />}
+        {day.n === OPENAI_DAY && <KnotMark className="bv-panel__openai-knot" />}
         {day.n === 3 && (
           <div className="bv-panel__hack" aria-hidden="true">
             <AsciiRain size={14} />

@@ -8,7 +8,9 @@ import { GiftWrap } from './GiftWrap';
 import './ready.css';
 import './gold.css';
 import './claude.css';
+import './openai.css';
 import { ClaudeSpark } from './ClaudeSpark';
+import { KnotMark } from './KnotMark';
 import { AsciiRain } from './AsciiRain';
 import { TileNebula } from './TileNebula';
 import { GoldSilk } from './TileGold';
@@ -101,6 +103,7 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
     pause === 'waiting' && 'bv-tile--waiting',
     day.n === GOLD_DAY && 'bv-tile--gold',
     day.n === CLAUDE_DAY && 'bv-tile--claude',
+    day.n === OPENAI_DAY && 'bv-tile--openai',
   ]
     .filter(Boolean)
     .join(' ');
@@ -115,7 +118,7 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
         onPointerMove={onMove}
       >
         <span className="bv-tile__glass" aria-hidden="true" />
-        {state === 'opened' && day.cover && day.n !== GOLD_DAY && day.n !== CLAUDE_DAY && <TileCover src={day.cover} />}
+        {state === 'opened' && day.cover && !OWN_FACE.has(day.n) && <TileCover src={day.cover} />}
         <span className="bv-tile__aurora" aria-hidden="true" />
         {day.n === 2 && (
           <span className="bv-tile__nebula" aria-hidden="true">
@@ -124,6 +127,7 @@ export const Tile = memo(function Tile({ day, state, now, order, isNext, opening
         )}
         {day.n === GOLD_DAY && <GoldLayer />}
         {day.n === CLAUDE_DAY && <ClaudeLayer />}
+        {day.n === OPENAI_DAY && <OpenAILayer />}
         {day.n === 3 && (
           <span className="bv-tile__hack" aria-hidden="true">
             <AsciiRain size={11} head="#f6ecff" trail="#b982ff" />
@@ -172,10 +176,24 @@ export const GOLD_DAY = 5;
 /** Day 12 is Claude's door: clay, ivory and its spark, whatever its state. */
 export const CLAUDE_DAY = 12;
 
+/** Day 13 is OpenAI's door: ChatGPT's green and a turning knot, whatever its state. */
+export const OPENAI_DAY = 13;
+
+/** Doors with a face of their own: an opened day's cover picture is not laid over it. */
+const OWN_FACE: ReadonlySet<number> = new Set([GOLD_DAY, CLAUDE_DAY, OPENAI_DAY]);
+
 function ClaudeLayer() {
   return (
     <span className="bv-tile__claude" aria-hidden="true">
       <ClaudeSpark className="bv-tile__claude-spark" />
+    </span>
+  );
+}
+
+function OpenAILayer() {
+  return (
+    <span className="bv-tile__openai" aria-hidden="true">
+      <KnotMark className="bv-tile__openai-knot" />
     </span>
   );
 }
@@ -205,13 +223,17 @@ export function TileFace({ day, className }: { day: CalendarDay; className?: str
   const eve = day.n >= 24;
   const gold = day.n === GOLD_DAY;
   const claude = day.n === CLAUDE_DAY;
-  const cls = ['bv-tile', 'bv-tile--opened', eve && 'bv-tile--eve', eve && 'bv-tile--special', gold && 'bv-tile--gold', claude && 'bv-tile--claude', className].filter(Boolean).join(' ');
+  const openai = day.n === OPENAI_DAY;
+  const cls = ['bv-tile', 'bv-tile--opened', eve && 'bv-tile--eve', eve && 'bv-tile--special', gold && 'bv-tile--gold', claude && 'bv-tile--claude', openai && 'bv-tile--openai', className]
+    .filter(Boolean)
+    .join(' ');
   return (
     <span className={cls} style={glowFor(day.n) as CSSProperties} aria-hidden="true">
       <span className="bv-tile__glass" />
-      {day.cover && !gold && !claude && <TileCover src={day.cover} />}
+      {day.cover && !OWN_FACE.has(day.n) && <TileCover src={day.cover} />}
       {gold && <GoldLayer />}
       {claude && <ClaudeLayer />}
+      {openai && <OpenAILayer />}
       <span className="bv-tile__aurora" />
       <span className="bv-tile__num">{String(day.n).padStart(2, '0')}</span>
       <Sparkle size={30} className="bv-tile__spark" />
