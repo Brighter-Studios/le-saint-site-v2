@@ -13,13 +13,6 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
 /** Empty plinths at the end of the carousel, for the pieces still to come. */
 const GHOSTS = 3;
 const EASE = [0.23, 1, 0.32, 1] as const;
-/** Dust drifting up through the spotlight: left (% of the beam), delay (s), duration (s), size (px). */
-const MOTES = Array.from({ length: 12 }, (_, i) => ({
-  x: 18 + ((i * 37) % 64),
-  t: -((i * 1.7) % 9),
-  d: 7 + ((i * 13) % 6),
-  s: 2 + (i % 3),
-}));
 
 /**
  * The collection's dream, darker than the calendar's night: a nebula turning slowly about the plinths.
@@ -65,22 +58,6 @@ const ColSky = memo(function ColSky({ moving }: { moving: boolean }) {
     </div>
   );
 });
-
-/** A cone of light from above onto a plinth, with dust turning in it. */
-function Beam({ big = false }: { big?: boolean }) {
-  return (
-    <span className={`bv-col__beam${big ? ' bv-col__beam--big' : ''}`} aria-hidden="true">
-      <span className="bv-col__beam-cone" />
-      {MOTES.map((m, i) => (
-        <span
-          key={i}
-          className="bv-col__mote"
-          style={{ left: `${m.x}%`, width: m.s, height: m.s, animationDelay: `${m.t}s`, animationDuration: `${m.d}s` } as CSSProperties}
-        />
-      ))}
-    </span>
-  );
-}
 
 function GiftIcon() {
   return (
@@ -395,7 +372,7 @@ export const Collection = forwardRef<HTMLElement, Props>(function Collection({ c
     <motion.section
       ref={ref}
       id="collection"
-      className={`bv-col${active ? ' is-active' : ''}${item ? ' is-focus' : ''}${still ? ' is-still' : ''}${currentOwned ? ' is-lit' : ''}`}
+      className={`bv-col${active ? ' is-active' : ''}${item ? ' is-focus' : ''}${still ? ' is-still' : ''}`}
       aria-labelledby="bv-col-title"
       tabIndex={-1}
       inert={!active}
@@ -425,7 +402,6 @@ export const Collection = forwardRef<HTMLElement, Props>(function Collection({ c
           <div className="bv-col__room">
             <div className="bv-col__carousel">
               <span className="bv-col__floor" aria-hidden="true" />
-              <Beam />
               <button
                 type="button"
                 className="bv-col__nav bv-col__nav--prev"
@@ -609,7 +585,6 @@ export const Collection = forwardRef<HTMLElement, Props>(function Collection({ c
                   if (e.target === e.currentTarget) setPicked(null);
                 }}
               >
-                <Beam big />
                 <motion.span
                   className="bv-col__plinth bv-col__plinth--big"
                   aria-hidden="true"

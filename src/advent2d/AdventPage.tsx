@@ -11,7 +11,7 @@ import { type CalendarDay, DAY_COUNT, dayDate, splitDuration } from '../advent/c
 import { useCollection } from '../advent/collection';
 import { loadDay } from '../advent/loadDay';
 import { useCalendar, useOpened } from '../advent/useCalendar';
-import { PAUSED, pauseOf } from '../advent/stage';
+import { isSkipped, PAUSED, pauseOf } from '../advent/stage';
 import Counter from '../components/bits/Counter';
 import { About, AboutButton, useAbout } from './About';
 import { AdventMenu } from './AdventMenu';
@@ -212,9 +212,14 @@ export default function AdventPage() {
   const [secret, setSecret] = useState(false);
   const about = useAbout(!!match);
 
-  // While paused, the closed days read as locked whatever the server says.
+  // While paused, the closed days read as locked whatever the server says; so do the days skipped (no content).
   const days = useMemo(
-    () => (PAUSED ? calendar.days.map((d) => (pauseOf(d.n) ? { ...d, unlocked: false, ready: false } : d)) : calendar.days),
+    () =>
+      calendar.days.map((d) =>
+        d.n === 5 ? { ...d, title: 'Pirate Shop Token' } : d,
+      ).map((d) =>
+        pauseOf(d.n) ? { ...d, unlocked: false, ready: false } : isSkipped(d) ? { ...d, unlocked: false, skipped: true } : d,
+      ),
     [calendar.days],
   );
   // The collection appears with day 2.
@@ -256,6 +261,8 @@ export default function AdventPage() {
           ? "This gift doesn't exist."
           : PAUSED && pauseOf(routeN)
             ? 'The calendar is temporarily unavailable.'
+            : days[routeN - 1]?.skipped
+              ? `Gift ${routeN} is not available.`
             : `Gift ${routeN} is not available yet.`,
       );
       navigate(`${BASE}/`, { replace: true });
@@ -338,6 +345,8 @@ export default function AdventPage() {
   const colVariants = useMemo(() => slideVariants(reduce, 'collection'), [reduce]);
   const unlocked = useMemo(() => days.filter((d) => d.unlocked), [days]);
   const idx = panelDay ? unlocked.findIndex((d) => d.n === panelDay.n) : -1;
+  const prev = idx > 0 ? unlocked[idx - 1] : undefined;
+  const next = idx >= 0 ? unlocked[idx + 1] : undefined;
   const star = days[24];
   // The doors only show minutes: rounding up keeps their countdowns exact while sparing a render per second.
   const minute = Math.ceil(now / 60_000) * 60_000;
@@ -455,11 +464,11 @@ export default function AdventPage() {
               key="panel"
               day={panelDay}
               burst={opening?.n === panelDay.n}
-              prev={idx > 0 ? unlocked[idx - 1] : undefined}
-              next={idx >= 0 && idx < unlocked.length - 1 ? unlocked[idx + 1] : undefined}
+              prev={prev && opened.includes(prev.n) ? prev : undefined}
+              next={next && opened.includes(next.n) ? next : undefined}
               onClose={close}
               onGo={(d) => {
-                markOpened(d.n);
+                if (!d.unlocked || !opened.includes(d.n)) return;
                 navigate(`${BASE}/jour/${d.n}`, { replace: true });
               }}
             />

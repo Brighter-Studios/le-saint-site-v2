@@ -1,0 +1,28 @@
+#graphics::backdrop {
+  background: radial-gradient(ellipse at top, #382963, #100e20 80%);
+}
+#graphics {
+  box-sizing: border-box;
+  width: min(28rem, 92vw);
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border: 1px solid #ffffff30;
+  border-radius: 20px;
+  background: #241d47;
+  color: white;
+  font: 1rem/1.55 system-ui, sans-serif;
+  box-shadow: 0 24px 80px #08041d80;
+}
+#graphics h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+#graphics p { color: #ded8f5; margin: 1rem 0 1.5rem; }
+#graphics button {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: .8rem;
+  background: #ffda92;
+  color: #241d47;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  outline-offset: 4px;
+}
